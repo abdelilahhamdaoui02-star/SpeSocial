@@ -1,0 +1,44 @@
+/* ============ مظهر الحاسوب «نظيف وهادئ» (على طراز واجهات ElevenLabs) + خط Amiri ============
+   للحاسوب فقط (≥1101px): كود الهاتف في style-mobile.css وstyle-38.css لا يُلمس.
+   يُحمَّل آخراً فيغلب القديم. للتراجع الكامل: احذف هذا الملف وسطر استيراده في styles.js.
+   للتعديل: لون الترويسة --hp-a/--hp-b، حدود البطاقات #e5e7eb، الزوايا border-radius. */
+@media screen and (min-width:1101px){
+  :root{
+    --hp-a:#1f2937; --hp-b:#111827;
+    --hp-ink:#111827; --hp-muted:#6b7280; --hp-line:#e5e7eb;
+  }
+
+  /* الصفحة: خلفية بيضاء ونظيفة */
+  html body, html body.on-home{ background:#fff !important; }
+  html body .page-wrapper, html body.on-home .page-wrapper{ background:#fff !important; box-shadow:none !important; border-inline:1px solid #eef0f3; }
+
+  /* اللوحات والبطاقات: حدود رفيعة بلا ظلال */
+  html body .hp-panel{ background:#fff !important; border:1px solid #e5e7eb !important; border-radius:14px !important; box-shadow:none !important; }
+  html body .hp-inner{ background:#fff !important; border:1px solid #e5e7eb !important; border-radius:12px !important; box-shadow:none !important; }
+  html body .hp-panel-title, html body .hp-stats-head{ color:#111827; }
+
+  /* بطاقات البوابات: بيضاء بحد رفيع، وأيقونة بلون هادئ فاتح */
+  html body .hp-tile{ background:#fff !important; border:1px solid #e5e7eb !important; border-radius:12px !important; box-shadow:none !important; color:#111827; transition:background .15s, border-color .15s; }
+  html body .hp-tile:hover{ background:#f6f6f7 !important; border-color:#d1d5db !important; transform:none !important; box-shadow:none !important; }
+  html body .hp-tile .hp-ico{ background:color-mix(in srgb,var(--c1) 16%,#fff) !important; box-shadow:none !important; border-radius:10px !important; }
+  html body .hp-tile .hp-ico svg{ stroke:var(--c2) !important; }
+  html body .hp-tile .hp-lbl{ color:#111827; font-weight:700; }
+  html body .hp-tile .hp-chev{ stroke:#9ca3af; }
+
+  /* الأزرار: الرئيسية سوداء بسيطة، والثانوية بحد رفيع */
+  html body .btn-primary{ background:#111827 !important; color:#fff !important; border:1px solid #111827 !important; box-shadow:none !important; border-radius:10px !important; }
+  html body .btn-primary:hover{ background:#000 !important; }
+  html body .btn-outline{ background:#fff !important; color:#111827 !important; border:1px solid #d1d5db !important; border-radius:10px !important; box-shadow:none !important; }
+  html body .btn-outline:hover{ background:#f6f6f7 !important; }
+
+  /* الحقول */
+  html body input[type="text"], html body input[type="date"], html body input[type="month"], html body input[type="number"], html body select, html body textarea{
+    border:1px solid #d1d5db; border-radius:10px; background:#fff;
+  }
+  html body input:focus, html body select:focus, html body textarea:focus{ outline:none; border-color:#111827 !important; box-shadow:0 0 0 3px rgba(17,24,39,.08); }
+
+  /* الجداول */
+  html body .archive-table th{ background:#f6f6f7 !important; color:#111827 !important; border-bottom:1px solid #e5e7eb !important; }
+  html body .archive-table td{ border-bottom:1px solid #eef0f3 !important; }
+  html body .archive-table tbody tr:hover td{ background:#fafafa; }
+}

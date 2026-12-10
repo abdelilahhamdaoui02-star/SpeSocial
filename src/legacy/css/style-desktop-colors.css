@@ -1,0 +1,98 @@
+/* ============ ألوان البرنامج للحاسوب ============
+   لتغيير هوية الألوان كلها: عدّل المتغيرات الخمسة الأولى فقط.
+   أمثلة جاهزة (انسخ القيم مكان الموجودة):
+   - أزرق : --brand:#1f4fd8; --brand-dark:#143a9e; --brand-soft:#eaf0fe; --brand-line:#cbd9fb; --accent:#f59e0b;
+   - بنفسجي: --brand:#6d28d9; --brand-dark:#4c1d95; --brand-soft:#f1eafe; --brand-line:#ddcdfa; --accent:#f59e0b;
+   - أخضر  : --brand:#15803d; --brand-dark:#14532d; --brand-soft:#e8f6ed; --brand-line:#c3e6cf; --accent:#eab308;
+   للتراجع: احذف هذا الملف وسطر استيراده في styles.js */
+@media screen and (min-width:1101px){
+  :root{
+    --brand:#0f6b73;        /* اللون الأساسي */
+    --brand-dark:#0a4a50;   /* الغامق (الترويسة، أسفل الشريط) */
+    --brand-soft:#e7f3f4;   /* خلفية فاتحة (الشريط الجانبي) */
+    --brand-line:#c5e0e3;   /* الحدود */
+    --accent:#e0a526;       /* لون التمييز (خط الترويسة) */
+  }
+
+  /* خلفية الصفحة */
+  html body, html body.on-home{ background:#f4f9fa !important; }
+  html body .page-wrapper, html body.on-home .page-wrapper{ background:#f4f9fa !important; }
+
+  /* ---------- الترويسة ملوّنة ---------- */
+  html body.on-home .site-header{
+    background:linear-gradient(105deg,var(--brand-dark) 0%,var(--brand) 55%,var(--brand-dark) 100%) !important;
+    border-bottom:3px solid var(--accent);
+  }
+  html body .hp-school{ color:#fff; }
+  html body .hp-sub{ color:#bff0f4; }
+  html body .hp-min b{ color:#fff; }
+  html body .hp-min span{ color:rgba(255,255,255,.85); }
+  html body .hp-count, html body .hp-date{
+    background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.35); color:#fff;
+  }
+  html body .hp-count svg, html body .hp-date svg{ stroke:#fff; }
+  html body .hp-date span{ color:rgba(255,255,255,.85); }
+  html body.on-home #searchNotifBar input{
+    background:rgba(255,255,255,.14) !important; border:1px solid rgba(255,255,255,.4) !important; color:#fff !important;
+  }
+  html body.on-home #searchNotifBar input::placeholder{ color:rgba(255,255,255,.8) !important; }
+
+  /* ---------- الشريط الجانبي ملوّن ---------- */
+  html body.on-home .hp-main > .hp-panel:not(.hp-stats){
+    background:var(--brand-soft) !important; border-inline-end:1px solid var(--brand-line) !important;
+  }
+  html body.on-home .hp-main > .hp-panel:not(.hp-stats) .hp-panel-title{ color:var(--brand-dark); }
+  html body.on-home .hp-main > .hp-panel:not(.hp-stats) .hp-panel-title svg{ stroke:var(--brand); }
+
+  /* أيقونات البوابات بألوانها الكاملة */
+  html body.on-home .hp-main .hp-tile .hp-ico{
+    background:linear-gradient(145deg,var(--c1),var(--c2)) !important;
+    box-shadow:0 3px 8px color-mix(in srgb,var(--c2) 35%,transparent) !important;
+  }
+  html body.on-home .hp-main .hp-tile .hp-ico svg{ stroke:#fff !important; }
+  html body.on-home .hp-main .hp-tile .hp-lbl{ color:var(--brand-dark); }
+  html body.on-home .hp-main .hp-tile:hover{
+    background:#fff !important; box-shadow:inset -3px 0 0 var(--c2) !important;
+  }
+
+  /* ---------- الإحصائيات ---------- */
+  html body .hp-panel.hp-stats{
+    border:1px solid var(--brand-line) !important; border-top:4px solid var(--brand) !important;
+  }
+  html body .hp-stats .hp-panel-title{ color:var(--brand-dark); }
+  html body .hp-stats .hp-panel-title svg{ stroke:var(--brand); }
+  html body .hp-inner{ border-color:var(--brand-line) !important; }
+  html body .hp-season{ background:linear-gradient(100deg,var(--brand-dark),var(--brand)); }
+  html body .hp-wk-now{ background:linear-gradient(100deg,var(--brand-dark),var(--brand)); }
+  html body .hp-wk-btn{ color:var(--brand); border-color:var(--brand-line); }
+  html body .hp-wk-tag{ color:var(--brand-dark); background:var(--brand-soft); }
+  html body .hp-chart-title{ color:var(--brand-dark); }
+  html body .hp-chart-title svg{ stroke:var(--brand); }
+
+  /* شريط التقرير الأسبوعي */
+  html body .hp-report{ background:linear-gradient(90deg,var(--brand-dark),var(--brand) 50%,var(--brand-dark)); }
+  html body .hp-report-ico{ background:var(--brand-soft); }
+  html body .hp-report-ico svg{ stroke:var(--brand); }
+  html body .hp-report-t{ color:var(--brand-dark); }
+  html body .hp-btn.b-blue{ background:linear-gradient(100deg,var(--brand-dark),var(--brand)); box-shadow:0 6px 14px color-mix(in srgb,var(--brand) 30%,transparent); }
+
+  /* ---------- الأزرار والحقول والجداول في كل الصفحات ---------- */
+  html body .btn-primary{ background:var(--brand) !important; border-color:var(--brand) !important; }
+  html body .btn-primary:hover{ background:var(--brand-dark) !important; border-color:var(--brand-dark) !important; }
+  html body .btn-outline{ color:var(--brand-dark) !important; border-color:var(--brand-line) !important; }
+  html body .btn-outline:hover{ background:var(--brand-soft) !important; }
+  html body input:focus, html body select:focus, html body textarea:focus{
+    border-color:var(--brand) !important; box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent);
+  }
+  html body .archive-table th{
+    background:var(--brand-soft) !important; color:var(--brand-dark) !important; border-bottom:1px solid var(--brand-line) !important;
+  }
+  html body .archive-table tbody tr:hover td{ background:var(--brand-soft); }
+
+  /* ---------- أسفل الشريط الجانبي: الحساب والإعدادات ---------- */
+  html body.on-home #userBar{
+    background:linear-gradient(135deg,var(--brand-dark),var(--brand)) !important; color:#fff;
+    border-top:3px solid var(--accent); border-inline-end:0;
+  }
+  html body.on-home #userBar *{ color:#fff; }
+}

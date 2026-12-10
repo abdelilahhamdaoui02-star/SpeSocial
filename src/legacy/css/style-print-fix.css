@@ -1,0 +1,41 @@
+/* ============ إصلاح الطباعة (نسخة 2) ============
+   نافذة المعاينة تُرسم آخر ابنٍ داخل .tool-page.active (انظر previewStore.js).
+   عند الطباعة: تبقى النافذة وآباؤها فقط، ويُخفى كل ما عداها.
+   لا يؤثر على الشاشة (@media print فقط).
+   للتراجع: احذف هذا الملف وسطر استيراده في styles.js */
+@media print{
+  @page{ size:A4; margin:10mm; }
+
+  html:root, html:root body{
+    background:#fff !important; height:auto !important; overflow:visible !important;
+  }
+
+  /* 1) أخفِ كل عنصر ليس النافذة ولا داخلها ولا أباً لها */
+  html:root body:has(.tool-page.active > :last-child)
+  *:not(.tool-page.active > :last-child)
+  :not(.tool-page.active > :last-child *)
+  :not(:has(.tool-page.active > :last-child)){
+    display:none !important;
+  }
+
+  /* 2) آباء النافذة: ظاهرون بلا تخطيط الشاشة */
+  html:root body *:has(.tool-page.active > :last-child){
+    display:block !important; position:static !important; float:none !important;
+    width:auto !important; max-width:none !important; height:auto !important; min-height:0 !important;
+    margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important;
+    box-shadow:none !important; background:#fff !important;
+    overflow:visible !important; transform:none !important;
+  }
+
+  /* 3) النافذة نفسها: تتدفق صفحات متتالية */
+  html:root body .tool-page.active > :last-child{
+    display:block !important; position:static !important; inset:auto !important;
+    width:100% !important; max-width:none !important; height:auto !important; max-height:none !important;
+    margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important;
+    box-shadow:none !important; background:#fff !important;
+    overflow:visible !important; transform:none !important;
+  }
+  html:root body .tool-page.active > :last-child *{
+    max-height:none !important; overflow:visible !important;
+  }
+}

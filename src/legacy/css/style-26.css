@@ -1,0 +1,82 @@
+@media print{
+  /* شريط عنوان البوابة والتبويبان: يُخفى بالمعرّف لأن React يكتب الأنماط المضمَّنة بمسافة («background: linear-gradient»)
+     فلا يطابقها محدِّد style-02 القديم div[style*="background:linear-gradient"]، فكان الشريط يُطبع وحده في صفحة أولى فارغة */
+  #toolPrintdocs.active > #mountPrintdocsHero{ display:none !important; }
+  html.i-print-mode #toolPrintdocs.active > .main-container,
+  html.i-print-mode #toolPrintdocs.active > .pd-no-print{ display:none !important; }
+  html.i-print-mode #toolPrintdocs.active #pdPrintModal.open, #pgPrintModal.open{ display:block !important; }
+}
+#pdPrintModal .report-summary-block{ white-space:pre-wrap; }
+#pdPrintModal .pd-proc-list{ margin:0; padding:0 18px 0 0; }
+#pdPrintModal .pd-proc-list li{ margin-bottom:3px; }
+#mountPrintdocsHero {
+  max-width: 1400px !important;
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+}
+
+/* ── شعار ترويسة التقارير في الطباعة: بعرض الورقة كاملاً بهامش صغير أعلى وعلى الجانبين ──
+   (يشمل نوافذ المعاينة الثماني: المقابلات والإدماج والغياب والعنف والورشات والإعاقة والإحالة والسجلات)
+   السبب: نافذة الطباعة تضع حشواً 16mm أعلى و18mm جانبين (style-06)، وقاعدة style-02 تحدّ ارتفاع الشعار بـ160px مع object-fit:contain
+   فيُصغَّر الشعار ويبقى حوله فراغ. الحل: هوامش سالبة بقدر الحشو (فيبقى الهامش الصغير فقط) وإزالة سقف الارتفاع الضيّق.
+   للتعديل: --rp-logo-top و--rp-logo-side (الهامش الصغير) و--rp-logo-max-h (أقصى ارتفاع للشعار، الافتراضي 40mm)؛ ولا تغيّر 16mm/18mm إلا مع حشو style-06. */
+@media print {
+  html.i-print-mode :is(#interviewPrintModal, #snPrintModal, #reintegrationPrintModal, #absencePrintModal, #vioPrintModal, #wsPrintModal, #pdPrintModal, #pgPrintModal).open .modal-body .new-report-header .nrh-logo {
+    width: auto !important;
+    max-width: none !important;
+    margin: calc(var(--rp-logo-top, 6px) - 16mm) calc(var(--rp-logo-side, 8px) - 18mm) 8px !important;
+  }
+  html.i-print-mode :is(#interviewPrintModal, #snPrintModal, #reintegrationPrintModal, #absencePrintModal, #vioPrintModal, #wsPrintModal, #pdPrintModal, #pgPrintModal).open .modal-body .new-report-header .nrh-logo img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: var(--rp-logo-max-h, 40mm) !important; /* سقف ارتفاع الشعار؛ تصغيره/تكبيره بتغيير --rp-logo-max-h. الصورة تُوسَّط وتحتفظ بنسبتها */
+    object-fit: contain !important;
+  }
+}
+
+/* ── التقرير الإحصائي (بوابة الإحصاء): الشعار في أعلى الورقة بهامش صغير، دون الفراغ العلوي ──
+   نافذة الإحصاء تضع حشواً علوياً 22mm وعرض كتابة 164mm (style-02)، فكان الشعار ينزل عن حافة الورقة بنحو 22mm ويُصغَّر بسقف 160px.
+   نستعمل المتغيّرات نفسها لبقية البوابات: --rp-logo-top و--rp-logo-side و--rp-logo-max-h.
+   ولا نشترط html.i-print-mode لأن نافذة الإحصاء لا تدخل في قائمة نوافذ ذلك الوضع. */
+@media print {
+  #stPrintModal.open .modal-body .new-report-header .nrh-logo {
+    width: auto !important;
+    max-width: none !important;
+    margin: calc(var(--rp-logo-top, 6px) - 22mm) calc(var(--rp-logo-side, 8px) - 23mm) 8px !important;
+  }
+  #stPrintModal.open .modal-body .new-report-header .nrh-logo img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: var(--rp-logo-max-h, 40mm) !important;
+    object-fit: contain !important;
+  }
+  /* عنوان المبيان لا يبقى وحده في أسفل الصفحة والمبيان في التي بعدها */
+  #stPrintModal.open .modal-body .report-section-title { break-after: avoid; page-break-after: avoid; }
+}
+
+/* ── تحسين تقطيع الجداول في الطباعة (كل نوافذ المعاينة) ──
+   كانت قواعد «لا تُقسَّم الصفوف + يتكرر رأس الجدول» محصورة في نافذة بوابتي الأولياء والمتابعة (#pgReportContent)،
+   فبقية التقارير (المقابلات، الغياب، الإدماج، العنف، الإعاقة، الورشات، الإحصاء…) كانت صفوفها تنقطع بين صفحتين ورأس الجدول لا يتكرر. */
+@media print {
+  .print-modal .modal-body .proc-table-report,
+  .print-modal .modal-body .info-table-report { page-break-inside: auto; }
+  .print-modal .modal-body .proc-table-report thead { display: table-header-group; }
+  .print-modal .modal-body .proc-table-report tfoot { display: table-footer-group; }
+  .print-modal .modal-body .proc-table-report tr,
+  .print-modal .modal-body .info-table-report tr,
+  .print-modal .modal-body .proc-report-item,
+  .print-modal .modal-body .report-summary-block { break-inside: avoid; page-break-inside: avoid; }
+  .print-modal .modal-body .proc-table-report td,
+  .print-modal .modal-body .proc-table-report th,
+  .print-modal .modal-body .info-table-report td { overflow-wrap: anywhere; word-break: break-word; }
+  /* العنوان لا يبقى وحده في أسفل صفحة والمحتوى في التي بعدها، والتوقيعات لا تنفصل عن الجدول وحدها */
+  .print-modal .modal-body .report-section-title,
+  .print-modal .modal-body .nrh-title { break-after: avoid; page-break-after: avoid; }
+  .print-modal .modal-body .signatures { break-inside: avoid; page-break-inside: avoid; }
+}

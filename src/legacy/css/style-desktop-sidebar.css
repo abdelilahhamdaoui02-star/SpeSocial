@@ -1,0 +1,85 @@
+/* ============ تخطيط الحاسوب: شريط جانبي أيمن على طراز ElevenLabs ============
+   - كل البوابات في شريط جانبي على اليمين
+   - الإحصائيات والمؤشرات في المنطقة الرئيسية
+   - الحساب الشخصي والإعدادات والخروج في أسفل الشريط الجانبي
+   للحاسوب فقط (≥1101px). للتراجع: احذف هذا الملف وسطر استيراده في styles.js */
+@media screen and (min-width:1101px){
+  :root{ --sb-w:272px; }
+
+  /* الصفحة بعرض كامل */
+  html body.on-home .page-wrapper{ max-width:none !important; margin:0 !important; border-inline:0 !important; }
+
+  /* ---------- الترويسة: شريط أبيض هادئ ---------- */
+  html body.on-home .site-header{
+    background:#fff !important; border-bottom:1px solid #e5e7eb;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"search" "hero" "bar";
+  }
+  html body.on-home .accent-bar{ display:none !important; }
+  html body.on-home #searchNotifBar{ max-width:none; padding:12px 24px 0 !important; }
+  html body.on-home #searchNotifBar input{
+    background:#f6f6f7 !important; border:1px solid #e5e7eb !important; color:#111827 !important;
+  }
+  html body.on-home .home-hero{ padding:8px 24px 16px; }
+  html body .home-hero::before, html body .home-hero::after{ display:none; }
+  html body .hp-bld{ display:none; }
+  html body .hp-school{ color:#111827; font-size:28px; }
+  html body .hp-sub{ color:#6b7280; font-size:15px; }
+  html body .hp-min b{ color:#111827; }
+  html body .hp-min span{ color:#6b7280; }
+  html body .hp-min img{ box-shadow:none; border:1px solid #e5e7eb; }
+  html body .hp-count{ background:#f6f6f7; border:1px solid #e5e7eb; color:#111827; }
+  html body .hp-count svg{ stroke:#111827; }
+  html body .hp-date{ background:#f6f6f7; border:1px solid #e5e7eb; color:#111827; }
+  html body .hp-date span{ color:#6b7280; }
+  html body .hp-date svg{ stroke:#111827; }
+
+  /* ---------- التخطيط: شريط جانبي (يمين) + رئيسي (يسار) ---------- */
+  html body.on-home #portalLanding{ padding:0; }
+  html body.on-home .hp-main{
+    grid-template-columns:var(--sb-w) minmax(0,1fr);
+    grid-template-rows:auto 1fr;
+    gap:0; padding:0 !important; align-items:stretch;
+  }
+
+  /* الشريط الجانبي = لوحتا البوابات متراصتان */
+  html body.on-home .hp-main > .hp-panel:not(.hp-stats){
+    grid-column:1;
+    background:#f9fafb !important; border:0 !important; border-radius:0 !important;
+    border-inline-end:1px solid #e5e7eb !important; box-shadow:none !important;
+    padding:14px 12px 0 !important;
+  }
+  html body.on-home .hp-main > .hp-panel:not(.hp-stats):last-of-type{ padding-bottom:110px !important; }
+  html body.on-home .hp-main > .hp-panel:not(.hp-stats) .hp-panel-title{
+    font-size:12.5px; font-weight:700; color:#6b7280; margin:4px 8px 8px;
+  }
+  html body.on-home .hp-main > .hp-panel:not(.hp-stats) .hp-panel-title svg{ width:16px; height:16px; stroke:#9ca3af; }
+  html body.on-home .hp-main > .hp-panel:not(.hp-stats) > .hp-list{ flex:none; justify-content:flex-start; gap:2px; }
+
+  /* بطاقات البوابات تصبح عناصر قائمة مدمجة */
+  html body.on-home .hp-main .hp-tile{
+    min-height:42px; padding:6px 10px; gap:10px;
+    background:transparent !important; border:0 !important; border-radius:8px !important;
+  }
+  html body.on-home .hp-main .hp-tile:hover{ background:#eceef1 !important; }
+  html body.on-home .hp-main .hp-tile .hp-ico{ width:30px; height:30px; border-radius:8px !important; }
+  html body.on-home .hp-main .hp-tile .hp-ico svg{ width:17px; height:17px; }
+  html body.on-home .hp-main .hp-tile .hp-lbl{ font-size:15px; font-weight:700; line-height:1.3; }
+  html body.on-home .hp-main .hp-tile .hp-chev{ display:none; }
+
+  /* الإحصائيات والمؤشرات: المنطقة الرئيسية */
+  html body.on-home .hp-main > .hp-stats{
+    grid-column:2; grid-row:1 / span 2; margin:20px 24px 0;
+  }
+  html body.on-home .hp-report{ margin:22px 24px 0; margin-inline-start:calc(var(--sb-w) + 24px); }
+
+  /* ---------- أسفل الشريط الجانبي: الحساب والإعدادات والخروج ---------- */
+  html body.on-home #userBar{
+    position:fixed !important; right:0; bottom:0; width:var(--sb-w); margin:0 !important;
+    z-index:60; box-sizing:border-box;
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+    padding:10px 12px; background:#fff !important; color:#111827;
+    border-top:1px solid #e5e7eb; border-inline-end:1px solid #e5e7eb;
+  }
+  html body.on-home #userBar *{ color:#111827; }
+}

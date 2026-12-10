@@ -1,0 +1,158 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+
+/* ============ الثيم الأخضر (الخطوة 1: الألوان والخط) ============
+   للحاسوب فقط (≥1101px). يُستورد في الأخير بعد style-desktop-clean.css
+   للتراجع: احذف هذا الملف وسطر استيراده في styles.js */
+@media screen and (min-width:1101px){
+  :root{
+    --g-900:#0b2556;   /* أزرق كحلي غامق */
+    --g-700:#14407f;   /* الأزرق الأساسي */
+    --g-100:#e3ebf8;
+    --g-50:#f1f5fc;
+    --ink:#161a18;
+    --muted:#7b857f;
+    --line:#e6e9e7;
+    --bg:#f4f6fa;      /* خلفية الصفحة */
+    --danger:#b03a2e;
+    --warn:#c98a1a;
+  }
+
+  /* الخط بدل Amiri */
+  html body, html body *:not(svg):not(svg *){
+    font-family:'IBM Plex Sans Arabic','Cairo',sans-serif !important;
+  }
+  html body{ font-size:1em; }
+
+  /* الخلفية + الخط الأخضر فوق */
+  html body, html body.on-home,
+  html body .page-wrapper, html body.on-home .page-wrapper{ background:var(--bg) !important; }
+  html body.on-home .page-wrapper{ border-top:4px solid var(--g-900); }
+
+  /* البطاقات */
+  html body .hp-panel{ border:1px solid var(--line) !important; border-radius:16px !important; }
+  html body .hp-inner{ border:1px solid var(--line) !important; border-radius:14px !important; }
+
+  /* الأزرار والحقول */
+  html body .btn-primary{ background:var(--g-700) !important; border-color:var(--g-700) !important; }
+  html body .btn-primary:hover{ background:var(--g-900) !important; border-color:var(--g-900) !important; }
+  html body .btn-outline{ color:var(--g-900) !important; border-color:var(--line) !important; }
+  html body input:focus, html body select:focus, html body textarea:focus{
+    border-color:var(--g-700) !important; box-shadow:0 0 0 3px rgba(20,64,127,.14);
+  }
+
+  /* الجداول */
+  html body .archive-table th{ background:var(--g-50) !important; color:var(--g-900) !important; }
+}
+
+/* ============ الخطوة 2: تحويل الأزرق إلى أخضر ============ */
+@media screen and (min-width:1101px){
+  /* زر الموسم */
+  html body .hp-season{ background:var(--g-700) !important; }
+
+  /* أزرار الأسبوع والشهر */
+  html body .hp-wk-btn{ color:var(--g-700) !important; border-color:var(--line) !important; }
+  html body .hp-wk-btn:hover{ background:var(--g-50) !important; }
+  html body .hp-wk-tag{ color:var(--g-900) !important; background:var(--g-100) !important; }
+  html body .hp-wk-now{ background:var(--g-700) !important; }
+
+  /* أيقونات العناوين */
+  html body .hp-panel-title svg,
+  html body .hp-chart-title svg{ stroke:var(--g-700) !important; }
+
+  html body .hp-tile:hover{ background:var(--g-50) !important; }
+
+  /* شريط التقرير الأسبوعي */
+  html body .hp-report{ background:var(--g-700) !important; }
+  html body .hp-report-ico{ background:var(--g-100) !important; }
+  html body .hp-report-ico svg{ stroke:var(--g-700) !important; }
+  html body .hp-btn.b-blue{ background:var(--g-700) !important; box-shadow:none !important; }
+  html body .hp-btn.b-green{ background:var(--g-900) !important; box-shadow:none !important; }
+  html body #mainWeekRangeBadge{ background:var(--g-50) !important; border-color:var(--g-100) !important; color:var(--g-900) !important; }
+}
+
+/* ============ الخطوة 3: الترويسة ملوّنة (كحلي) ============ */
+@media screen and (min-width:1101px){
+  html body.on-home .site-header{
+    background:linear-gradient(105deg,var(--g-900) 0%,var(--g-700) 55%,var(--g-900) 100%) !important;
+    border-bottom:0 !important;
+  }
+  html body .hp-school{ color:#fff; }
+  html body .hp-sub{ color:#c9d9f5; }
+  html body .hp-min b{ color:#fff; }
+  html body .hp-min span{ color:rgba(255,255,255,.85); }
+  html body .hp-min img{ border:0; }
+  html body .hp-count, html body .hp-date{
+    background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.35); color:#fff;
+  }
+  html body .hp-count svg, html body .hp-date svg{ stroke:#fff; }
+  html body .hp-date span{ color:rgba(255,255,255,.85); }
+  html body.on-home #searchNotifBar input{
+    background:rgba(255,255,255,.14) !important; border:1px solid rgba(255,255,255,.4) !important; color:#fff !important;
+  }
+  html body.on-home #searchNotifBar input::placeholder{ color:rgba(255,255,255,.8) !important; }
+}
+
+/* ============ الخطوة 4: ترويسة داخل البوابات (كحلي) ============ */
+@media screen and (min-width:1101px){
+  html body .site-header,
+  html body:not(.on-home) .site-header,
+  html body .site-header .header-top,
+  html body .site-header .header-main,
+  html body .site-header .header-inner,
+  html body .portal-header,
+  html body header.site-header{
+    background:linear-gradient(105deg,var(--g-900) 0%,var(--g-700) 55%,var(--g-900) 100%) !important;
+    background-color:var(--g-700) !important;
+    border-bottom:0 !important;
+  }
+  html body:not(.on-home) #searchNotifBar{ background:rgba(0,0,0,.18) !important; }
+  html body:not(.on-home) #searchNotifBar input{
+    background:rgba(255,255,255,.14) !important;
+    border:1px solid rgba(255,255,255,.4) !important;
+    color:#fff !important;
+  }
+  html body:not(.on-home) #searchNotifBar input::placeholder{ color:rgba(255,255,255,.8) !important; }
+}
+
+/* ============ الخطوة 5: البوابة تُفتح مكان الإحصائيات والقائمة تبقى يميناً ============ */
+@media screen and (min-width:1101px){
+  html body .hp-stats.has-tool > .hp-stats-head,
+  html body .hp-stats.has-tool > .hp-inner{ display:none !important; }
+  html body #portalLanding.has-tool .hp-report,
+  html body #portalLanding.has-tool #mountSiteNotice{ display:none !important; }
+  html body .hp-stats .tool-page{ margin:0 !important; padding:0 !important; width:100% !important; max-width:100% !important; min-height:0 !important; }
+  html body .hp-stats .tool-page .back-bar{ border-radius:14px; margin-bottom:12px; }
+  html body .hp-stats .tool-page .main-container{ max-width:100% !important; width:100% !important; margin:0 !important; padding:0 !important; }
+}
+
+/* ============ الخطوة 6: إخفاء الشريط العائم للبوابات على الحاسوب ============ */
+@media screen and (min-width:1101px){
+  html body .frozen-nav-wrap{ display:none !important; }
+}
+
+/* ============ الخطوة 7: عنوان واحد "البوابات" في أعلى القائمة (حاسوب) ============ */
+html body .hp-others .t-desk{ display:none; }
+@media screen and (min-width:1101px){
+  html body .hp-others .t-desk{ display:inline; }
+  html body .hp-others .t-mob{ display:none; }
+  html body .hp-portals > .hp-panel-title{ display:none !important; }
+}
+
+/* ============ الخطوة 8: زر «رجوع» في نافذة الحساب الشخصي ============ */
+html body #profileModal button[id*="back" i],
+html body #profileModal button[class*="back" i],
+html body #profileModal button[onclick*="back" i]{
+  background:rgba(255,255,255,.14) !important;
+  color:#fff !important;
+  border:1px solid rgba(255,255,255,.35) !important;
+  border-radius:10px !important;
+  padding:6px 14px !important;
+  font-family:inherit !important;
+  font-size:.85rem !important;
+  font-weight:600 !important;
+  cursor:pointer;
+}
+html body #profileModal button[id*="back" i]:hover,
+html body #profileModal button[class*="back" i]:hover{
+  background:rgba(255,255,255,.26) !important;
+}

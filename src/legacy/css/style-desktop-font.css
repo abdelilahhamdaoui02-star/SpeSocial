@@ -1,0 +1,8 @@
+/* ============ خط البرنامج للحاسوب: Amiri ============
+   للحاسوب فقط (≥1101px). الأيقونات SVG لا تتأثر.
+   لتغيير الخط: بدّل 'Amiri' في السطر الأول بالخط الذي تريده.
+   للتراجع: احذف هذا الملف وسطر استيراده في styles.js */
+@media screen and (min-width:1101px){
+  html body, html body *:not(svg):not(svg *){ font-family:'Amiri','Cairo',serif !important; }
+  html body{ font-size:1.04em; }
+}
