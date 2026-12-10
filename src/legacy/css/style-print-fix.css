@@ -11,10 +11,9 @@
   }
 
   /* 1) أخفِ كل عنصر ليس النافذة ولا داخلها ولا أباً لها */
-  html:root body:has(.tool-page.active > :last-child)
-  *:not(.tool-page.active > :last-child)
-  :not(.tool-page.active > :last-child *)
-  :not(:has(.tool-page.active > :last-child)){
+  /* مهم: الشروط الثلاثة في محدِّد مركَّب واحد (بلا فراغات بينها). كتابتها على أسطر منفصلة كانت تجعلها محدِّدات سليلة،
+     فيُخفى محتوى النافذة نفسه وتخرج الورقة فارغة. */
+  html:root body:has(.tool-page.active > :last-child) *:not(.tool-page.active > :last-child):not(.tool-page.active > :last-child *):not(:has(.tool-page.active > :last-child)){
     display:none !important;
   }
 
