@@ -13,12 +13,14 @@
   /* 1) أخفِ كل عنصر ليس النافذة ولا داخلها ولا أباً لها */
   /* مهم: الشروط الثلاثة في محدِّد مركَّب واحد (بلا فراغات بينها). كتابتها على أسطر منفصلة كانت تجعلها محدِّدات سليلة،
      فيُخفى محتوى النافذة نفسه وتخرج الورقة فارغة. */
-  html:root body:has(.tool-page.active > :last-child) *:not(.tool-page.active > :last-child):not(.tool-page.active > :last-child *):not(:has(.tool-page.active > :last-child)){
+  html:root body:has(.tool-page.active > :last-child) *:not(.tool-page.active):not(.tool-page.active > :last-child):not(.tool-page.active > :last-child *):not(:has(.tool-page.active > :last-child)){
     display:none !important;
   }
 
   /* 2) آباء النافذة: ظاهرون بلا تخطيط الشاشة */
-  html:root body *:has(.tool-page.active > :last-child){
+  /* ملاحظة: :has(.tool-page.active > …) لا يطابق .tool-page.active نفسها (هي الجذر لا سليلة)، فنذكرها صراحةً */
+  html:root body *:has(.tool-page.active > :last-child),
+  html:root body .tool-page.active{
     display:block !important; position:static !important; float:none !important;
     width:auto !important; max-width:none !important; height:auto !important; min-height:0 !important;
     margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important;
