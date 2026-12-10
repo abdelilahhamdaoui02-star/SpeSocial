@@ -26,6 +26,13 @@
     overflow:visible !important; transform:none !important;
   }
 
+  /* 2-ب) style-02 يخفي #portalLanding بمعرّف + !important (والبوابات داخله)، فلا تغلبه قاعدة الأصناف أعلاه؛
+     نعيد إظهاره بمعرّف أيضاً (خصوصية أعلى) حين يحوي النافذة المفتوحة */
+  html:root body #portalLanding:has(.tool-page.active > :last-child){
+    display:block !important; position:static !important; width:auto !important; max-width:none !important;
+    height:auto !important; margin:0 !important; padding:0 !important; overflow:visible !important;
+  }
+
   /* 3) النافذة نفسها: تتدفق صفحات متتالية */
   html:root body .tool-page.active > :last-child{
     display:block !important; position:static !important; inset:auto !important;
