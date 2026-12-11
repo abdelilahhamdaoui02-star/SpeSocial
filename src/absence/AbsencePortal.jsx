@@ -496,7 +496,6 @@ function AbsenceBody({ mount }) {
           </div>
           <div className="archive-search">
             <input type="text" id="abArchiveSearch" placeholder="🔍 ابحث باسم التلميذ أو المؤسسة..." value={search} onChange={(e) => setSearch(e.target.value)} />
-            <button type="button" className="btn-sm btn-sm-outline" onClick={exportCsv}>📊 تصدير CSV</button>
             <MonthFilter value={month} onChange={setMonth} />
             <button type="button" className="btn-sm btn-sm-outline" onClick={() => printRegister('absence', shown)}>🖨️ معاينة وطباعة</button>
             <button type="button" className="btn-sm btn-sm-danger" onClick={clearArchive}>🗑 مسح الأرشيف</button>
