@@ -850,7 +850,6 @@ function VigilanceBody() {
           </div>
 
           <div style={{ padding: '10px 14px', borderTop: '1px solid #e2e8f0', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" onClick={exportExcel} style={solid(GRAD.green, { padding: '8px 16px', fontSize: '0.82rem' })}>تصدير Excel</button>
             <button type="button" onClick={printReport} style={solid(GRAD.red, { padding: '8px 16px', fontSize: '0.82rem' })}>طباعة التقرير الشامل</button>
             <button type="button" onClick={reportWord} style={solid(GRAD.blue, { padding: '8px 16px', fontSize: '0.82rem' })} title="تحميل التقرير الشامل بصيغة Word">تحميل Word</button>
             <span style={{ flex: 1 }} />
