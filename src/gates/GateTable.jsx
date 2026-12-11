@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCollection } from '../store/hooks.js';
 import { getState } from '../store/legacyStore.js';
-import { getSession } from '../session/installSession.js';
 import {
   tableModel, filterRows, defaultValues, editValues, readDraft, validateDraft, saveRows, findRow, removeRow, parseImport, NO_RECORDS_TEXT,
 } from './gateLogic.js';
@@ -81,8 +80,6 @@ export default function GateTable({ gate, active, hidden = false }) {
     return gate.print + ' — ' + name;
   };
   const print = () => openReport(printTitleOf(), printFields(), filterRows(monthRows(currentRows(gate)), q));
-  // التصدير إلى Excel (ExcelJS وشعار الوزارة) من طبقة الجلسة؛ لا يعتمد على حالة React
-  const exportXlsx = () => { getSession().pgExportXlsx(gate, filterRows(currentRows(gate), q)); };
 
   const onImport = (e) => {
     const input = e.target;
@@ -154,7 +151,6 @@ export default function GateTable({ gate, active, hidden = false }) {
               <input type="file" hidden accept=".xlsx,.xls,.csv" ref={fileRef} onChange={onImport} />
             </>
           ) : null}
-          {byMonthMode ? null : <button type="button" className="pg-btn gray" onClick={exportXlsx}>📤 تصدير Excel</button>}
           {byMonthMode ? <MonthFilter value={month} onChange={setMonth} /> : null}
           {gate.print ? <button type="button" className="pg-btn" onClick={print}>🖨️ معاينة وطباعة</button> : null}
           <input className="pg-q" placeholder="🔍 بحث..." value={qRaw} onChange={(e) => setQRaw(e.target.value)} />
