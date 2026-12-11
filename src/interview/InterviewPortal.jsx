@@ -371,7 +371,6 @@ function InterviewBody({ mount }) {
           </div>
           <div className="archive-search">
             <input type="text" id="archiveSearch" placeholder="🔍 ابحث باسم التلميذ أو المؤسسة..." value={search} onChange={(e) => setSearch(e.target.value)} />
-            <button type="button" className="btn-sm btn-sm-outline" onClick={exportCsv}>📊 تصدير Excel</button>
             <MonthFilter value={month} onChange={setMonth} />
             <button type="button" className="btn-sm btn-sm-outline" onClick={() => printRegister('interview', shown)}>🖨️ معاينة وطباعة</button>
             <button type="button" className="btn-sm btn-sm-danger" onClick={clearArchive}>🗑 مسح الأرشيف</button>
