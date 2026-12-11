@@ -334,7 +334,6 @@ function ViolenceBody() {
         <div className={'archive-body' + (archiveOpen ? ' open' : '')} id="vioArchiveBody">
           <div className="archive-search">
             <input type="text" id="vioArchiveSearch" placeholder="🔍 ابحث باسم التلميذ..." value={search} onChange={(e) => setSearch(e.target.value)} />
-            <button type="button" className="btn-sm" onClick={exportXlsx} style={{ background: 'linear-gradient(135deg,#475569,#334155)', color: 'white', border: 'none', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: "'Cairo',sans-serif", fontWeight: 700 }}>📤 تصدير Excel</button>
             <MonthFilter value={month} onChange={setMonth} />
             <button type="button" className="btn-sm btn-sm-outline" onClick={() => printRegister('violence', filtered)}>🖨️ معاينة وطباعة</button>
             <button type="button" className="btn-sm btn-sm-danger" onClick={clearArchive}>🗑 مسح الأرشيف</button>
