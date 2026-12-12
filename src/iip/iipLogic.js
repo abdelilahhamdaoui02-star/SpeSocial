@@ -2,9 +2,11 @@
 // (المجمَّد في tests/fixtures/iip.step16.js) وكل دالة هنا تقابل جزءاً من مصنع الأحداث القديم.
 // التخزين كما كان: localStorage بالمفتاح app:iip:<اسم المستخدم>، لم يتغير شكل البيانات المحفوظة.
 import { MODELS, DOM } from './iipData.js';
+import { seasonLocalKey } from '../season/seasonLogic.js';
 
 export const KEY_PREFIX = 'app:iip:';
-export const storageKey = (user) => KEY_PREFIX + (user || '');
+// season (اختياري): موسم القاعدة أو غير المحدد = المفتاح القديم نفسه
+export const storageKey = (user, season) => seasonLocalKey(KEY_PREFIX, user, season);
 
 export const MSG = {
   NAME_FIRST: '⚠️ أدخل اسم التلميذ(ة) أولاً',
@@ -40,14 +42,14 @@ export const blank = (now = new Date()) => ({
 export const clone = (o) => JSON.parse(JSON.stringify(o));
 
 // ── التخزين ──
-export function loadAll(storage, user) {
+export function loadAll(storage, user, season) {
   try {
-    const v = JSON.parse(storage.getItem(storageKey(user)) || '[]');
+    const v = JSON.parse(storage.getItem(storageKey(user, season)) || '[]');
     return Array.isArray(v) ? v : [];
   } catch (e) { return []; }
 }
-export function storeAll(storage, user, all) {
-  try { storage.setItem(storageKey(user), JSON.stringify(all)); return true; } catch (e) { return false; }
+export function storeAll(storage, user, all, season) {
+  try { storage.setItem(storageKey(user, season), JSON.stringify(all)); return true; } catch (e) { return false; }
 }
 
 // ── مسارات الحقول (assess.risks …) ──
