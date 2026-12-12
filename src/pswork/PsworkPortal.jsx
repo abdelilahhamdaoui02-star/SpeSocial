@@ -3,12 +3,16 @@
 // البيانات: المجموعة pswPrograms (تُحفظ لكل موسم دراسي، انظر src/season).
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useCollection, useCurrentPortal, useStudents } from '../store/hooks.js';
+import { useCollection, useCurrentPortal, useProfile, useStudents } from '../store/hooks.js';
+import { getLogo } from '../settings/logoStore.js';
+import { DEFAULT_MINISTRY, directorateOf, institutionOf } from '../institution/institutionLogic.js';
+import { printHtml } from './pswPrint.js';
 import { classOptions } from '../settings/studentsLogic.js';
 import { showToast } from '../ui/toast.js';
 import {
   PSW_KEY, CYCLES, MSG, SESSIONS_COUNT, blankProgram, clone, normalize, normalizeAll, canSave, isDuplicate, upsert, guessCycle,
   fmtDate, fmtTime, studentsOfClass, attendanceOf, toggleAbsent, summary, filterList, sortList, exportRows, studentRows,
+  attendanceSheetHtml, scheduleHtml,
 } from './pswLogic.js';
 
 const CSS = `
@@ -101,11 +105,101 @@ function StudentsModal({ program, students, onSave, onClose }) {
   );
 }
 
+
+// بطاقة «الغياب»: إدخال غياب كل ورشة على حدة + طباعة ورقة الغياب (مسجَّلة أو فارغة)
+function AbsenceCard({ list, students, header, onSave }) {
+  const [id, setId] = useState('');
+  const [idx, setIdx] = useState(0);
+  const [absent, setAbsent] = useState([]);
+  const [markDone, setMarkDone] = useState(true);
+  const [note, setNote] = useState('');
+
+  const program = list.find((x) => x.id === id) || null;
+  const roster = useMemo(() => (program ? studentsOfClass(students, program.cls) : []), [program, students]);
+
+  // تغيّر القسم أو الورشة: نحمّل الغياب المسجَّل سابقاً
+  useEffect(() => {
+    setAbsent(program ? (program.sessions[idx].absent || []).slice() : []);
+    setNote('');
+  }, [id, idx]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const att = attendanceOf({ absent }, roster);
+  const toggle = (name) => setAbsent((a) => (a.includes(name) ? a.filter((x) => x !== name) : [...a, name]));
+  const save = () => {
+    if (!program) return;
+    const sessions = program.sessions.map((s, i) => (i === idx ? { ...s, absent, done: markDone ? true : s.done } : s));
+    onSave({ ...program, sessions });
+    setNote('✅ تم حفظ غياب الورشة ' + (idx + 1));
+  };
+  // الطباعة تعتمد الغياب المعروض الآن (حتى قبل الحفظ)
+  const printSheet = (blank) => {
+    if (!program) return;
+    const p = { ...program, sessions: program.sessions.map((s, i) => (i === idx ? { ...s, absent } : s)) };
+    printHtml(attendanceSheetHtml({ program: p, index: idx, students: roster, header, blank }));
+  };
+
+  return (
+    <div className="psw-card">
+      <h3>📝 الغياب</h3>
+      <div className="psw-bar">
+        <div><label>القسم</label>
+          <select value={id} onChange={(e) => setId(e.target.value)}>
+            <option value="">— اختر قسماً مبرمجاً —</option>
+            {sortList(list).map((p) => <option key={p.id} value={p.id}>{p.cls}</option>)}
+          </select>
+        </div>
+        <div><label>الورشة</label>
+          <select value={idx} onChange={(e) => setIdx(+e.target.value)} disabled={!program}>
+            {Array.from({ length: SESSIONS_COUNT }, (_, i) => (
+              <option key={i} value={i}>الورشة {i + 1}{program && program.sessions[i].date ? ' — ' + fmtDate(program.sessions[i].date) : ''}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {!list.length && <div className="psw-empty">برمّج ورشات قسم أولاً ليظهر هنا.</div>}
+      {program && (roster.length ? (
+        <>
+          <div className="psw-wrap" style={{ marginTop: 12 }}>
+            <table className="psw-t">
+              <thead><tr><th>#</th><th>الاسم الكامل</th><th>رقم مسار</th><th>غائب(ة)</th></tr></thead>
+              <tbody>
+                {roster.map((st, i) => {
+                  const abs = absent.includes(st.name);
+                  return (
+                    <tr key={st.name + i} className={abs ? 'psw-abs' : undefined}>
+                      <td>{i + 1}</td><td>{st.name}</td><td>{st.massar}</td>
+                      <td><input type="checkbox" style={{ width: 'auto' }} checked={abs} onChange={() => toggle(st.name)} aria-label={'غياب ' + st.name} /></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div style={{ margin: '10px 0', fontWeight: 700 }}>التلاميذ: {att.total} — الحاضرون: {att.present} — الغائبون: {att.absent}</div>
+          <label style={{ fontWeight: 400 }}><input type="checkbox" style={{ width: 'auto' }} checked={markDone} onChange={(e) => setMarkDone(e.target.checked)} /> تسجيل هذه الورشة كمنجزة عند الحفظ</label>
+          <div className="psw-bar" style={{ marginTop: 10 }}>
+            <button type="button" className="psw-btn pri" onClick={save}>💾 حفظ غياب الورشة {idx + 1}</button>
+            <button type="button" className="psw-btn" onClick={() => setAbsent([])}>↺ الجميع حاضرون</button>
+            <button type="button" className="psw-btn" onClick={() => printSheet(false)}>🖨 طباعة ورقة الغياب</button>
+            <button type="button" className="psw-btn" onClick={() => printSheet(true)}>📄 ورقة فارغة</button>
+          </div>
+          {note && <div style={{ marginTop: 8, fontWeight: 700, color: '#15803d' }}>{note}</div>}
+        </>
+      ) : <div className="psw-empty">{MSG.NO_STUDENTS}</div>)}
+    </div>
+  );
+}
+
 function PsworkBody() {
   const active = useCurrentPortal() === 'pswork';
   const [items, setItems] = useCollection(PSW_KEY);
   const students = useStudents();
+  const profile = useProfile();
   const list = useMemo(() => normalizeAll(items), [items]);
+  const [absOpen, setAbsOpen] = useState(false);
+  // ترويسة الطباعة: الوزارة والمديرية والمؤسسة والشعار
+  const header = () => ({ ministry: DEFAULT_MINISTRY, directorate: directorateOf(profile), institution: institutionOf(profile), logo: getLogo() });
   const classes = useMemo(() => classOptions(students, []), [students]);
 
   const [form, setForm] = useState(null);          // البرمجة قيد الإضافة/التعديل
@@ -114,7 +208,7 @@ function PsworkBody() {
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
 
-  useEffect(() => { if (!active) { setForm(null); setModal(null); setMsg(''); } }, [active]);
+  useEffect(() => { if (!active) { setForm(null); setModal(null); setMsg(''); setAbsOpen(false); } }, [active]);
 
   const shown = useMemo(() => sortList(filterList(list, { cycle, text })), [list, cycle, text]);
   const sum = useMemo(() => summary(list), [list]);
@@ -152,10 +246,14 @@ function PsworkBody() {
           </div>
           <div><label>بحث (القسم / المستوى / المحور)</label><input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="🔍 ابحث..." /></div>
           <button type="button" className="psw-btn ok" onClick={() => { setMsg(''); setForm(blankProgram()); }}>➕ إضافة</button>
+          <button type="button" className="psw-btn" onClick={() => setAbsOpen((o) => !o)}>{absOpen ? '✖ إخفاء الغياب' : '📝 الغياب'}</button>
+          <button type="button" className="psw-btn" disabled={!shown.length} onClick={() => printHtml(scheduleHtml({ list: shown, header: header() }))}>🖨 طباعة البرمجة</button>
           <button type="button" className="psw-btn" disabled={!shown.length} onClick={() => exportXlsx(exportRows(shown), 'الورشات', 'ورشات-المهارات-النفسية-الاجتماعية')}>⬇ تصدير</button>
         </div>
         {msg && <div style={{ marginTop: 10, fontWeight: 700, color: msg.startsWith('✅') ? '#15803d' : '#b91c1c' }}>{msg}</div>}
       </div>
+
+      {absOpen && <AbsenceCard list={list} students={students} header={header()} onSave={saveAttendance} />}
 
       {form && (
         <div className="psw-card">
