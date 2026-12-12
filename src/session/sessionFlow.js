@@ -60,6 +60,7 @@ export function createSessionFlow(d) {
 
   // يضبط المستخدم ثم يحمّل بياناته ثم يدخل التطبيق (كان __legacyBridge.startSession)
   async function startSession(name) {
+    if (d.resetSeason) d.resetSeason(); // كل دخول يبدأ بالموسم الجاري حسب التاريخ
     d.state.setUser(name);
     await d.userData.loadUserData();
     enterApp();
