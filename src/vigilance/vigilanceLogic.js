@@ -1,6 +1,7 @@
 // خلية اليقظة — الحالات الحرجة. منطق خالص (بلا DOM) منقول من كتلة «خلية اليقظة» في script-16.js القديم،
 // ومُختبَر بمطابقة النسخة المجمَّدة tests/fixtures/vigilance.step25.js (tests/vigilance.parity.test.js).
 
+import { seasonKey } from '../season/seasonLogic.js';
 import { directorateOf } from '../gates/gateLogic.js';
 
 export const VIG_KEY = 'vigilanceCases';
@@ -341,7 +342,7 @@ export function getArchive(raw, ctx) {
   if (!ctx || !ctx.user) return [];
   if (Array.isArray(raw) && raw.length > 0) return raw;
   try {
-    const ls = ctx.storage && ctx.storage.getItem(ctx.user + ':' + VIG_KEY);
+    const ls = ctx.storage && ctx.storage.getItem(seasonKey(ctx.user, VIG_KEY, ctx.season));
     if (ls) {
       const parsed = JSON.parse(ls);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
