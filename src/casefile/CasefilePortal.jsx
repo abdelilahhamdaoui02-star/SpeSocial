@@ -4,6 +4,7 @@ import { useAppState } from '../store/hooks.js';
 import { useToday } from '../home/useToday.js';
 import { buildGroups, searchCases, fileModel, buildPrintHtml, CF_CSS, EMPTY_FILE_TEXT, NO_DETAILS_TEXT } from './casefileLogic.js';
 import { getLogo } from '../settings/logoStore.js';
+import { getActiveSeason } from '../season/seasonStore.js';
 
 // حدث يرسله البحث العام (src/search/GlobalSearch.jsx) لفتح ملف تلميذ من نتائجه
 export const CASEFILE_SEARCH_EVENT = 'legacy:casefile-search';
@@ -89,7 +90,7 @@ function CasefileBody() {
   }, []);
 
   const groups = useMemo(
-    () => buildGroups(collections, { user, today, storage: typeof localStorage !== 'undefined' ? localStorage : null }),
+    () => buildGroups(collections, { user, today, storage: typeof localStorage !== 'undefined' ? localStorage : null, season: getActiveSeason() }),
     [collections, user, today],
   );
   const result = useMemo(() => searchCases(groups, query), [groups, query]);
