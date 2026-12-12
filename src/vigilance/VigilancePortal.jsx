@@ -17,6 +17,7 @@ import { acSetup } from '../autocomplete/studentAutocomplete.js';
 import { cleanClassValue } from '../students/cleanClass.js';
 import { getLogo } from '../settings/logoStore.js';
 import { getInstitution } from '../institution/institutionStore.js';
+import { getActiveSeason } from '../season/seasonStore.js';
 
 // الإكمال التلقائي للتلاميذ ما زال من الكود القديم (acSetup): يكتب في حقول البوابة مباشرة (المسار والمؤسسة والقسم)
 const SOURCES = ['أستاذ(ة)', 'الإدارة', 'الأسرة', 'التلميذ(ة)', 'جهة خارجية'];
@@ -40,7 +41,7 @@ const readLastImport = () => {
 
 const currentArchive = () => {
   const s = getState();
-  return getArchive(s.collections[VIG_KEY], { user: s.user, storage: storage() });
+  return getArchive(s.collections[VIG_KEY], { user: s.user, storage: storage(), season: getActiveSeason() });
 };
 const profileNow = () => getState().profile || {};
 // المؤسسة الافتراضية للنموذج: من الملف الشخصي (institution ثم school) ثم اسم المؤسسة العام
@@ -347,7 +348,7 @@ function VigilanceBody() {
   const actionsRef = useRef(null);
   const ref = (k) => (el) => { f.current[k] = el; };
 
-  const archive = useMemo(() => getArchive(raw, { user, storage: storage() }), [raw, user]);
+  const archive = useMemo(() => getArchive(raw, { user, storage: storage(), season: getActiveSeason() }), [raw, user]);
   const classes = useMemo(() => {
     const set = new Set();
     students.forEach((s) => { const c = cleanClass(s && s.class); if (c) set.add(c); });
