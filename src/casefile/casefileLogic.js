@@ -1,5 +1,6 @@
 // منطق «ملف الحالة الشامل» — دوال نقية بلا DOM ولا React، منقولة من script-24.js (نسخة المرحلة 9).
 // تأخذ المجموعات من المخزن (collections) بدل دوال getArchive القديمة، وتُختبر بمطابقة مباشرة مع الكود القديم.
+import { seasonKey } from '../season/seasonLogic.js';
 
 export const MIN_QUERY = 2;   // أقل عدد أحرف (بعد التطبيع) للبحث
 export const MAX_PICKS = 30;  // أقصى عدد تلاميذ في قائمة الاختيار
@@ -47,7 +48,7 @@ function vigilanceRows(collections, ctx) {
   const raw = collections.vigilanceCases;
   if (Array.isArray(raw) && raw.length > 0) return raw;
   try {
-    const ls = ctx.storage && ctx.storage.getItem(ctx.user + ':vigilanceCases');
+    const ls = ctx.storage && ctx.storage.getItem(seasonKey(ctx.user, 'vigilanceCases', ctx.season));
     if (ls) {
       const parsed = JSON.parse(ls);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
