@@ -12,6 +12,8 @@ import {
 import { printReport, exportReportWord } from './iipPrint.js';
 import { acSetup } from '../autocomplete/studentAutocomplete.js';
 import { getLogo } from '../settings/logoStore.js';
+import { getActiveSeason } from '../season/seasonStore.js';
+import { useActiveSeason } from '../season/useSeason.js';
 
 // الإكمال التلقائي للتلاميذ ما زال من الكود القديم (acSetup)؛ نمرّر له حقول البوابة نفسها كما كانت iipInit تفعل
 const AC_CFG = { nameId: 'iip_name', massarId: 'iip_massar', levelId: 'iip_level' };
@@ -105,7 +107,7 @@ function IipBody() {
     const r = upsert(allRef.current, c, new Date().toISOString());
     setCur(r.cur);
     setAll(r.all);
-    if (!storeAll(storage(), userRef.current, r.all)) flash(MSG.STORAGE_FULL, true);
+    if (!storeAll(storage(), userRef.current, r.all, getActiveSeason())) flash(MSG.STORAGE_FULL, true);
     else if (!quiet) flash(MSG.SAVED);
     return true;
   };
@@ -118,16 +120,30 @@ function IipBody() {
     clearTimeout(timer.current);
     askedFor.current = '';
     setCur(blank());
-    setAll(loadAll(storage(), user));
+    setAll(loadAll(storage(), user, getActiveSeason()));
     setFillTick((t) => t + 1);
     flash('');
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // تغيير الموسم الدراسي: برنامج فارغ وأرشيف الموسم المختار
+  const season = useActiveSeason();
+  const seasonSeen = useRef(season);
+  useEffect(() => {
+    if (seasonSeen.current === season) return;
+    seasonSeen.current = season;
+    clearTimeout(timer.current);
+    askedFor.current = '';
+    setCur(blank());
+    setAll(loadAll(storage(), userRef.current, season));
+    setFillTick((t) => t + 1);
+    flash('');
+  }, [season]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // فتح البوابة = iipInit القديمة: إعادة قراءة الأرشيف، إبقاء البرنامج الجاري كما هو، تاريخ الجلسة اليوم
   useEffect(() => {
     if (!active) return;
-    setAll(loadAll(storage(), userRef.current));
+    setAll(loadAll(storage(), userRef.current, getActiveSeason()));
     if (!curRef.current || !curRef.current.id) setCur(blank());
     setFillTick((t) => t + 1);
     flash('');
@@ -213,7 +229,7 @@ function IipBody() {
     if (!window.confirm(CONFIRM.DELETE)) return;
     const next = allRef.current.filter((x) => x.id !== id);
     setAll(next);
-    storeAll(storage(), userRef.current, next);
+    storeAll(storage(), userRef.current, next, getActiveSeason());
     if (curRef.current.id === id) setCur(blank());
     setFillTick((t) => t + 1); flash('');
   };
