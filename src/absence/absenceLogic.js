@@ -2,6 +2,7 @@
 // بقيت في الكود القديم عمداً: getAbArchive/saveAbArchive (يقرؤهما التقرير الأسبوعي في script-10.js؛ أما الجدول الشهري والإشعارات فصارا في src/tracking)،
 // وcloseAbModal (زر الإغلاق في نافذة التقرير)، وautoLogTask.
 // اختبار المطابقة: tests/absence.parity.test.js.
+import { seasonKey, seasonLocalKey } from '../season/seasonLogic.js';
 
 // arch = الاسم المختصر الذي يُحفظ في entry.procedures؛ name = الاسم الكامل في التقرير؛ label/ph = ما يظهر في الجدول
 export const AB_PROCS = [
@@ -297,8 +298,9 @@ export function reportHtml(f, ctx = {}) {
 // ══════════════ استيراد الغياب الشهري من Excel ══════════════
 // البنية المخزَّنة: { 'YYYY-MM': [ { n: الاسم, m: مسار, c: القسم, th, jh, uh, td, jd, ud } ] }
 // th/jh/uh = ساعات (مجموع/مبررة/غير مبررة)، td/jd/ud = أيام. المفتاح المحلي: app:abMonthly:<المستخدم> وسحابياً <المستخدم>:abMonthly.
-export const abmKey = (user) => 'app:abMonthly:' + (user || '');
-export const abmCloudKey = (user) => user + ':abMonthly';
+// season (اختياري): موسم القاعدة أو غير المحدد = المفتاحان القديمان، وغيره مفتاح موسَّم (انظر src/season/seasonLogic.js)
+export const abmKey = (user, season) => seasonLocalKey('app:abMonthly:', user, season);
+export const abmCloudKey = (user, season) => seasonKey(user, 'abMonthly', season);
 export const NUM_FIELDS = ['th', 'jh', 'uh', 'td', 'jd', 'ud'];
 
 const MONTHS = { 'يناير': 1, 'فبراير': 2, 'مارس': 3, 'أبريل': 4, 'ابريل': 4, 'ماي': 5, 'يونيو': 6, 'يوليوز': 7, 'غشت': 8, 'شتنبر': 9, 'أكتوبر': 10, 'اكتوبر': 10, 'نونبر': 11, 'دجنبر': 12 };
