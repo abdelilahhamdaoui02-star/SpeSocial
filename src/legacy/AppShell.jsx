@@ -17,7 +17,7 @@ const TOOLS = [
   { id: "toolPrintdocs", title: "🏥 بوابة الإحالة والإخبار الصحي", avatarId: "bbAvatarPrint", nameId: "bbNamePrint", mount: "mountPrintdocs", hero: "mountPrintdocsHero", heroStyle: { background: "linear-gradient(135deg,#0a1f3d 0%,#1a3a5c 55%,#1e4976 100%)", padding: "20px 20px 0", position: "relative", overflow: "hidden" }, mountStyle: { paddingTop: "14px" } },
   { id: "toolInterview", title: "🗂 نموذج تقرير المقابلة الفردية", avatarId: "bbAvatar", nameId: "bbName", mount: "mountInterview" },
   { id: "toolReintegration", title: "📋 نموذج تتبع إعادة الإدماج المدرسي", avatarId: "bbAvatar", nameId: "bbName", mount: "mountReintegration" },
-  { id: "toolIip", title: "🧩 البرنامج التدخلي الفردي — المختص الاجتماعي", barStyle: { background: "linear-gradient(90deg,#0f5e63,#14909a)" }, mount: "mountIip", nested: true },
+  { id: "toolPswork", title: "🧠 ورشات المهارات النفسية والاجتماعية", barStyle: { background: "linear-gradient(90deg,#1e3a8a,#2563eb)" }, mount: "mountPswork", nested: true },
   { id: "toolAbsence", title: "🚨 نموذج تتبع التلاميذ الأكثر غياباً", barStyle: { background: "linear-gradient(90deg,#92400e,#d97706)" }, mount: "mountAbsence" },
   { id: "toolParents", title: "📞 التواصل مع أولياء الأمور", noUserTitle: true, mount: "mountParents", nested: true },
   { id: "toolSocial", title: "🤝 سجل الحالات الاجتماعية والصحية", noUserTitle: true, mount: "mountSocial", nested: true },
