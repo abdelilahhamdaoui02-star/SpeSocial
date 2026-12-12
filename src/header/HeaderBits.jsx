@@ -4,6 +4,7 @@ import { useToday } from '../home/useToday.js';
 import { getSession } from '../session/installSession.js';
 import { dateParts, initialOf, displayName, syncLabel } from './headerLogic.js';
 import { openProfile } from '../profile/profileWindow.js';
+import { SeasonButton, SeasonBanner } from '../season/SeasonSwitcher.jsx';
 
 const openSettings = () => getSession().panels.openSettings();
 const logout = () => getSession().flow.logout();
@@ -39,6 +40,7 @@ function UserBar() {
       <div className="user-avatar" id="userInitial" onClick={openProfile} title="الحساب الشخصي">{initialOf(profile, user)}</div>
       <div className="user-name" id="userNameDisplay" onClick={openProfile}>{displayName(profile, user)}</div>
       <div className="sync-indicator"><div className="sync-dot" /><span id="syncLabel">{syncLabel(cloud)}</span></div>
+      <SeasonButton />
       <button id="settingsBtn" className="visible" onClick={openSettings} title="الإعدادات">⚙️</button>
       <button id="logoutBtn" onClick={logout}>خروج</button>
     </>
@@ -51,6 +53,7 @@ export default function HeaderBits({ mounts }) {
       {mounts.date && createPortal(<HeroDate />, mounts.date)}
       {mounts.count && createPortal(<StudentCount />, mounts.count)}
       {mounts.userBar && createPortal(<UserBar />, mounts.userBar)}
+      <SeasonBanner />
     </>
   );
 }
