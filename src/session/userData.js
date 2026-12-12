@@ -2,6 +2,7 @@
 //   deps: { state: { getUser, setProfile }, appData, collectionKeys, storage: { get, set }, local, StudentDb,
 //           emit(name, detail?), toast(msg, type), warn, error, log, updateAllLevelSelects() (قوائم الأقسام من src/institution), schedule(fn, ms) }
 import { LOGO_CLOUD_MAX } from '../settings/logoLogic.js';
+import { seasonKey } from '../season/seasonLogic.js';
 
 const LOGO_SUFFIX = ':institutionLogo';
 const LEGACY_LOGO_KEY = 'app:institutionLogo'; // مفتاح localStorage القديم (للمتصفح كله لا لمستخدم بعينه)
@@ -9,15 +10,39 @@ const LEGACY_LOGO_KEY = 'app:institutionLogo'; // مفتاح localStorage الق
 export function createUserData(d) {
   const customKey = () => { const u = d.state.getUser(); return u ? 'app:customStudents:' + u : 'app:customStudents'; };
 
-  async function loadUserData() {
+  // الموسم الدراسي النشط (src/season): مجموعات البيانات تُحفظ لكل موسم؛ الملف الشخصي والشعار وقائمة التلاميذ مشتركة بين المواسم
+  const season = () => (d.getSeason ? d.getSeason() : undefined);
+  const collKey = (user, key) => seasonKey(user, key, season());
+
+  // تحميل مجموعات الموسم النشط فقط (يُستعمل عند الدخول وعند تغيير الموسم)
+  async function loadCollections() {
     const user = d.state.getUser();
+    const target = season();
+    const loaded = {};
     // تحميل متوازي بدلاً من المتسلسل — أسرع بكثير
     await Promise.all(d.collectionKeys.map(async (key) => {
       try {
-        const v = await d.storage.get(user + ':' + key, true);
-        d.appData[key] = v ? JSON.parse(v) : [];
-      } catch { d.appData[key] = []; }
+        const v = await d.storage.get(seasonKey(user, key, target), true);
+        loaded[key] = v ? JSON.parse(v) : [];
+      } catch { loaded[key] = []; }
     }));
+    // إن تغيّر الموسم أثناء التحميل نُهمل هذه النتيجة (تحميل الموسم الجديد هو المعتمد)
+    if (target !== season()) return false;
+    d.collectionKeys.forEach((key) => { d.appData[key] = loaded[key]; });
+    return true;
+  }
+
+  // تغيير الموسم: تُفرَّغ المجموعات ثم تُحمَّل مجموعات الموسم المختار (الأرشيف السابق يبقى محفوظاً بمفاتيحه)
+  async function switchSeason() {
+    d.collectionKeys.forEach((key) => { d.appData[key] = []; });
+    d.emit('legacy:data-loaded');
+    await loadCollections();
+    d.emit('legacy:data-loaded');
+  }
+
+  async function loadUserData() {
+    const user = d.state.getUser();
+    await loadCollections();
     try {
       const v = await d.storage.get(user + ':profile', true);
       d.state.setProfile(v ? JSON.parse(v) : {});
@@ -46,10 +71,10 @@ export function createUserData(d) {
       // البيانات في الذاكرة صارت محدَّثة الآن؛ نُبلغ واجهة React فوراً دون انتظار اكتمال الحفظ السحابي
       d.emit('legacy:data-changed', { key });
       if (jsonStr.length > 800000) d.toast('⚠️ حجم البيانات كبير — فكر في أرشفة السجلات القديمة', 'warning');
-      await d.storage.set(user + ':' + key, jsonStr, true);
+      await d.storage.set(collKey(user, key), jsonStr, true);
       d.emit('legacy:data-changed', { key });
-      if (d.isCloud()) d.log('✅ تم الحفظ السحابي: ' + user + ':' + key + ' (' + Math.round(jsonStr.length / 1024) + 'KB)');
-      else d.warn('⚠️ حُفظ محلياً فقط: ' + user + ':' + key);
+      if (d.isCloud()) d.log('✅ تم الحفظ السحابي: ' + collKey(user, key) + ' (' + Math.round(jsonStr.length / 1024) + 'KB)');
+      else d.warn('⚠️ حُفظ محلياً فقط: ' + collKey(user, key));
       return true;
     } catch (e) {
       d.error('❌ فشل الحفظ:', e);
@@ -105,5 +130,5 @@ export function createUserData(d) {
     d.emit('legacy:students-changed');
   }
 
-  return { loadUserData, saveUserKey, getCustomStudents, saveCustomStudents, loadLogo, saveLogo };
+  return { loadUserData, loadCollections, switchSeason, saveUserKey, getCustomStudents, saveCustomStudents, loadLogo, saveLogo };
 }
