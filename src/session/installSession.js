@@ -21,6 +21,7 @@ import { initLogoFromStorage, setLogoFromCloud, setLogoRemote } from '../setting
 import { showToast } from '../ui/toast.js';
 import { getInstitution } from '../institution/institutionStore.js';
 import { closeProfile } from '../profile/profileWindow.js';
+import { getActiveSeason, setActiveSeason, resetActiveSeason } from '../season/seasonStore.js';
 
 let api = null;
 
@@ -49,6 +50,7 @@ function build() {
     state, appData, collectionKeys: COLLECTION_KEYS, storage, local, StudentDb, emit, toast,
     warn: (...a) => console.warn(...a), error: (...a) => console.error(...a), log: (...a) => console.log(...a),
     isCloud: state.isCloud, updateAllLevelSelects: institution.updateAllLevelSelects, schedule,
+    getSeason: getActiveSeason, // الموسم الدراسي النشط (مفاتيح المجموعات موسَّمة)
     setLogo: setLogoFromCloud, // الشعار المحفوظ للمستخدم في Firebase يُطبَّق على التقارير والإعدادات
   });
   const panels = createPanels({ doc: document, initLogo: initLogoFromStorage, status: getCloudStatus, emit });
@@ -56,7 +58,7 @@ function build() {
     state, resetAppData, userData, storage, memo, local, StudentDb, doc: document,
     isOnline: () => navigator.onLine, fbAuth: () => getFbAuth(), session: getSessionStore(),
     confirm: (m) => window.confirm(m), emit, institution, schedule, warn: (...a) => console.warn(...a),
-    getCustomStudents: userData.getCustomStudents, fbUpdateStatus: panels.fbUpdateStatus,
+    getCustomStudents: userData.getCustomStudents, fbUpdateStatus: panels.fbUpdateStatus, resetSeason: resetActiveSeason,
   });
   const archives = createArchives({ appData, getUser: state.getUser, saveUserKey: userData.saveUserKey, doc: document, now: () => new Date() });
   const weekly = createWeeklyBridge({
@@ -91,6 +93,8 @@ function makeBridge(s) {
       return s.userData.saveUserKey(key);
     },
     saveStudents: (list) => s.userData.saveCustomStudents(list),
+    // تغيير الموسم الدراسي: يفرّغ البوابات ويحمّل أرشيف الموسم المختار
+    switchSeason: async (season) => { if (setActiveSeason(season)) await s.userData.switchSeason(); },
     saveProfile: (patch, opts) => s.flow.saveProfile(patch, opts),
     // جسر الأرشيفات لنافذة معاينة التقرير الأسبوعي (كان window.wprBridge)
     weeklyBridge: s.weekly.wprBridge,
@@ -104,7 +108,7 @@ export function installSession() {
   setLogoRemote({ save: (dataUrl) => s.userData.saveLogo(dataUrl) });
   const sessionStore = getSessionStore();
   sessionStore.on('entered', () => { s.userData.loadLogo(); });
-  sessionStore.on('loggedout', () => { setLogoFromCloud(null); });
+  sessionStore.on('loggedout', () => { setLogoFromCloud(null); resetActiveSeason(); });
   // الخطوة 52: لم يبقَ من الجلسة والتخزين والأرشيفات والتقرير الأسبوعي شيء على window — كلها على getSession() وتستدعيها الوحدات باستيراد مباشر:
   //   s.flow (الدخول والخروج وإحصائيات اللوحة)، s.panels (الإعدادات وإعداد Firebase)، s.archives (autoLogTask وأرشيفات الأقسام)،
   //   s.weekly (wkReportHtml وwprBridge وشارة الأسبوع)، s.userData (saveUserKey وloadUserData…)، s.pgExportXlsx، s.dispatchOTP.
