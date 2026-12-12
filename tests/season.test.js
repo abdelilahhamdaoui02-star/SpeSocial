@@ -74,3 +74,42 @@ test('تغيير الموسم يفرّغ البوابات ويحفظ الأرش�
   await ud.switchSeason();
   assert.deepEqual(appData.taskLog, [{ id: 1 }]);  // العودة للأرشيف
 });
+
+// ── ورشات المهارات النفسية والاجتماعية ──
+import * as P from '../src/pswork/pswLogic.js';
+
+test('ورشات المهارات: برمجة 4 ورشات وتطبيع السجلات', () => {
+  const p = P.blankProgram(1);
+  assert.equal(p.sessions.length, 4);
+  assert.equal(P.normalize({ cls: ' 1APIC-1 ', sessions: [{ date: '2027-03-15', from: '14:00' }] }).sessions.length, 4);
+  assert.equal(P.fmtDate('2027-03-15'), '15-03-2027');
+  assert.equal(P.fmtTime({ from: '14:00', to: '16:00' }), '(14:00 - 16:00)');
+});
+
+test('ورشات المهارات: حفظ/منع تكرار القسم/الحضور/الملخص', () => {
+  let list = P.upsert([], { ...P.blankProgram(1), cls: '1APIC-1' });
+  assert.equal(list.length, 1);
+  assert.ok(P.isDuplicate(list, { ...P.blankProgram(2), cls: '1APIC-1' }));
+  assert.ok(!P.isDuplicate(list, list[0]));
+  const students = [{ fullName: 'ب', class: '1APIC-1', massar: 'M2' }, { fullName: 'أ', class: '1APIC-1', massar: 'M1' }, { fullName: 'ج', class: 'X' }];
+  const st = P.studentsOfClass(students, '1APIC-1');
+  assert.deepEqual(st.map((s) => s.name), ['أ', 'ب']);
+  const s1 = P.toggleAbsent(list[0].sessions[0], 'أ');
+  assert.deepEqual(P.attendanceOf(s1, st), { total: 2, absent: 1, present: 1 });
+  list = P.upsert(list, { ...list[0], sessions: list[0].sessions.map((s, i) => (i === 0 ? { ...s, date: '2027-03-15', done: true } : s)) });
+  assert.deepEqual(P.summary(list), { classes: 1, sessions: 1, done: 1 });
+  assert.equal(P.exportRows(list)[0]['الورشة 1'], '15-03-2027');
+  assert.equal(P.filterList(list, { cycle: 'الابتدائي' }).length, 0);
+});
+
+test('ورشات المهارات: ورقة الغياب وطباعة البرمجة', () => {
+  const p = P.normalize({ id: 'a', cls: '1APIC-1', cycle: 'الابتدائي', sessions: [{ date: '2027-03-15', from: '14:00', to: '16:00', absent: ['أ'] }] });
+  const st = [{ name: 'أ', massar: 'M1' }, { name: 'ب<b>', massar: 'M2' }];
+  const html = P.attendanceSheetHtml({ program: p, index: 0, students: st, header: { ministry: 'وزارة', directorate: 'م', institution: 'ث', logo: '' } });
+  assert.ok(html.includes('الورشة 1') && html.includes('15-03-2027') && html.includes('class="abs"'));
+  assert.ok(html.includes('الغائبون:</b> 1'));
+  assert.ok(!html.includes('<b>ب<b>') && html.includes('ب&lt;b&gt;'));       // تهريب HTML
+  assert.ok(!P.attendanceSheetHtml({ program: p, index: 0, students: st, blank: true }).includes('class="abs"')); // ورقة فارغة
+  const sch = P.scheduleHtml({ list: [p], header: {} });
+  assert.ok(sch.includes('1APIC-1') && sch.includes('landscape') && sch.includes('15-03-2027'));
+});
