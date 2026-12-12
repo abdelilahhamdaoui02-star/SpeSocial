@@ -19,7 +19,7 @@ import CasefilePortal from '../casefile/CasefilePortal.jsx';
 import { ParentsPortal, FollowupPortal, SocialPortal } from '../gates/GatePortals.jsx';
 import TasklogPortal from '../tasklog/TasklogPortal.jsx';
 import StatsPortal from '../stats/StatsPortal.jsx';
-import IipPortal from '../iip/IipPortal.jsx';
+import PsworkPortal from '../pswork/PsworkPortal.jsx';
 import BehaviorPortal from '../behavior/BehaviorPortal.jsx';
 import ViolencePortal from '../violence/ViolencePortal.jsx';
 import ReintegrationPortal from '../reintegration/ReintegrationPortal.jsx';
@@ -91,7 +91,7 @@ export default function LegacyApp() {
       social: document.getElementById('mountSocial'),
       tasklog: document.getElementById('mountTasklog'),
       statsPage: document.getElementById('mountStatsPage'),
-      iip: document.getElementById('mountIip'),
+      pswork: document.getElementById('mountPswork'),
       behavior: document.getElementById('mountBehavior'),
       violence: document.getElementById('mountViolence'),
       reintegration: document.getElementById('mountReintegration'),
@@ -155,7 +155,7 @@ export default function LegacyApp() {
       {/* المرحلة 16: بوابة الإحصاء البياني */}
       {mounts && <StatsPortal mount={mounts.statsPage} />}
       {/* المرحلة 17: البرنامج التدخلي الفردي */}
-      {mounts && <IipPortal mount={mounts.iip} />}
+      {mounts && <PsworkPortal mount={mounts.pswork} />}
       {/* المرحلة 18: رصد السلوك */}
       {mounts && <BehaviorPortal mount={mounts.behavior} />}
       {/* المرحلة 19: حالات العنف */}
