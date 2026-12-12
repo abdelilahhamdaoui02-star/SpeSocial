@@ -122,3 +122,59 @@ export function studentRows(p, students) {
     return row;
   });
 }
+
+// ══════════════ الطباعة (HTML مستقل بلا DOM) ══════════════
+export const iEsc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const PRINT_CSS = `
+@page{size:A4 portrait;margin:12mm}
+*{box-sizing:border-box}
+body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;color:#111;margin:0;font-size:13px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
+.hd .tx{font-size:12px;line-height:1.7}.hd img{max-height:70px;max-width:120px}
+h1{text-align:center;font-size:18px;margin:8px 0;color:#1e3a8a}
+.meta{display:flex;flex-wrap:wrap;gap:6px 24px;margin-bottom:10px;font-size:13px}.meta b{color:#1e3a8a}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #444;padding:5px 6px;text-align:center}
+th{background:#e0e7ff}td.l{text-align:right}
+.abs{background:#fee2e2;font-weight:700}
+.sum{margin-top:10px;font-size:13px}
+.sg{display:flex;justify-content:space-between;margin-top:36px;font-size:13px}
+`;
+
+function headerHtml(h) {
+  const hh = h || {};
+  return `<div class="hd"><div class="tx">${iEsc(hh.ministry)}<br>${iEsc(hh.directorate)}<br>${iEsc(hh.institution)}</div>${hh.logo ? `<img src="${iEsc(hh.logo)}" alt="">` : ''}</div>`;
+}
+const docHtml = (title, body) => `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${iEsc(title)}</title><style>${PRINT_CSS}</style></head><body>${body}</body></html>`;
+
+// ورقة الغياب لورشة واحدة. blank=true → ورقة فارغة للتعبئة اليدوية (دون إظهار الغياب المسجَّل)
+export function attendanceSheetHtml({ program, index, students, header, blank = false }) {
+  const s = program.sessions[index] || {};
+  const att = attendanceOf(s, students);
+  const rows = students.map((st, i) => {
+    const isAbs = !blank && (s.absent || []).includes(st.name);
+    return `<tr${isAbs ? ' class="abs"' : ''}><td>${i + 1}</td><td class="l">${iEsc(st.name)}</td><td>${iEsc(st.massar)}</td>`
+      + `<td>${blank ? '' : (isAbs ? '' : '✔')}</td><td>${blank ? '' : (isAbs ? '✔' : '')}</td><td></td></tr>`;
+  }).join('');
+  const body = headerHtml(header)
+    + `<h1>ورقة الغياب — الورشة ${index + 1}</h1><div style="text-align:center;margin-bottom:6px">ورشات المهارات النفسية والاجتماعية</div>`
+    + `<div class="meta"><span><b>القسم:</b> ${iEsc(program.cls)}</span>${program.cycle ? `<span><b>السلك:</b> ${iEsc(program.cycle)}</span>` : ''}`
+    + `<span><b>التاريخ:</b> ${iEsc(fmtDate(s.date)) || '..../..../........'}</span><span><b>التوقيت:</b> ${iEsc(fmtTime(s).replace(/[()]/g, '')) || '..........'}</span>`
+    + `${s.title ? `<span><b>العنوان:</b> ${iEsc(s.title)}</span>` : ''}</div>`
+    + `<table><thead><tr><th>#</th><th>الاسم الكامل</th><th>رقم مسار</th><th>حاضر(ة)</th><th>غائب(ة)</th><th>ملاحظات</th></tr></thead><tbody>${rows || '<tr><td colspan="6">لا يوجد تلاميذ</td></tr>'}</tbody></table>`
+    + (blank ? '' : `<div class="sum"><b>عدد التلاميذ:</b> ${att.total} &nbsp; <b>الحاضرون:</b> ${att.present} &nbsp; <b>الغائبون:</b> ${att.absent}</div>`)
+    + `<div class="sg"><span>توقيع المختص الاجتماعي</span><span>توقيع الإدارة</span></div>`;
+  return docHtml('ورقة الغياب', body);
+}
+
+// برمجة الورشات: جدول الأقسام بأعمدة الورشات الأربع
+export function scheduleHtml({ list, header }) {
+  const rows = sortList(list).map((p) => `<tr><td class="l"><b>${iEsc(p.cls)}</b>${p.level ? `<br>${iEsc(p.level)}` : ''}</td><td>${iEsc(p.cycle)}</td>`
+    + p.sessions.map((s) => `<td>${s.date ? `${iEsc(fmtDate(s.date))}<br>${iEsc(fmtTime(s))}${s.title ? `<br>${iEsc(s.title)}` : ''}${s.done ? '<br>✔ منجزة' : ''}` : '—'}</td>`).join('') + '</tr>').join('');
+  const body = headerHtml(header)
+    + '<h1>برمجة ورشات المهارات النفسية والاجتماعية</h1>'
+    + `<table><thead><tr><th>القسم</th><th>السلك</th>${[1, 2, 3, 4].map((n) => `<th>الورشة ${n}</th>`).join('')}</tr></thead><tbody>${rows || '<tr><td colspan="6">لا توجد برمجة</td></tr>'}</tbody></table>`
+    + '<div class="sg"><span>توقيع المختص الاجتماعي</span><span>توقيع الإدارة</span></div>';
+  return docHtml('برمجة الورشات', body).replace('@page{size:A4 portrait', '@page{size:A4 landscape');
+}
