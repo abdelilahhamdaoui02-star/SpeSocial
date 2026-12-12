@@ -3,7 +3,7 @@
 // معرّف البوابة → معرّف عنصرها في body.html
 export const TOOL_DOM_IDS = Object.freeze({
   interview: 'toolInterview', reintegration: 'toolReintegration',
-  absence: 'toolAbsence', iip: 'toolIip', tasklog: 'toolTasklog', stats: 'toolStats',
+  absence: 'toolAbsence', pswork: 'toolPswork', tasklog: 'toolTasklog', stats: 'toolStats',
   casefile: 'toolCasefile',
   violence: 'toolViolence', workshops: 'toolWorkshops',
   specialneeds: 'toolSpecialNeeds', vigilance: 'toolVigilance',
@@ -19,7 +19,7 @@ export const TOOL_TITLES = Object.freeze({
   interview:     '🗂 المقابلات الفردية',
   reintegration: '📋 الإدماج المدرسي',
   absence:       '🚨 التلاميذ الأكثر غياباً',
-  iip:           '🧩 البرنامج التدخلي الفردي',
+  pswork:        '🧠 ورشات المهارات النفسية والاجتماعية',
   tasklog:       '📝 سجل المهام اليومي',
   stats:         '📊 الإحصاء البياني',
   casefile:      '📁 ملف الحالة الشامل',
@@ -39,7 +39,7 @@ export const FROZEN_NAV = Object.freeze([
   { key: 'interview',     icon: '🗂',  label: 'المقابلات' },
   { key: 'reintegration', icon: '📋',  label: 'الإدماج' },
   { key: 'absence',       icon: '🚨',  label: 'الغياب' },
-  { key: 'iip',           icon: '🧩',  label: 'البرنامج التدخلي' },
+  { key: 'pswork',        icon: '🧠',  label: 'ورشات المهارات' },
   { key: 'stats',         icon: '📊',  label: 'الإحصاء' },
   { key: 'casefile',      icon: '📁',  label: 'ملف الحالة' },
   { key: 'violence',      icon: '🛡️',  label: 'العنف' },
