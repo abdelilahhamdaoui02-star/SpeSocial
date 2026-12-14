@@ -122,7 +122,7 @@ export const BEHAVIOR_ACTIONS = [
 
 export const BEHAVIOR_GATE = {
   id: 'behlog', tool: 'behavior',
-  box: 'pgBeh', key: 'behaviorLog', req: 'name', monthField: 'date',
+  box: 'pgBeh', key: 'behaviorLog', req: 'name', monthField: 'date', classField: 'cls',
   ac: { nameId: 'pgBeh_name', massarId: 'pgBeh_massar', levelId: 'pgBeh_cls' },
   file: 'سجل-السلوكات', print: 'سجل السلوكات', title: '📒 تسجيل سلوك',
   fields: [
