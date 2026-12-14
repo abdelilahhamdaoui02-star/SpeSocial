@@ -1,6 +1,5 @@
 // منطق «ملف الحالة الشامل» — دوال نقية بلا DOM ولا React، منقولة من script-24.js (نسخة المرحلة 9).
 // تأخذ المجموعات من المخزن (collections) بدل دوال getArchive القديمة، وتُختبر بمطابقة مباشرة مع الكود القديم.
-import { seasonKey } from '../season/seasonLogic.js';
 
 export const MIN_QUERY = 2;   // أقل عدد أحرف (بعد التطبيع) للبحث
 export const MAX_PICKS = 30;  // أقصى عدد تلاميذ في قائمة الاختيار
@@ -48,7 +47,7 @@ function vigilanceRows(collections, ctx) {
   const raw = collections.vigilanceCases;
   if (Array.isArray(raw) && raw.length > 0) return raw;
   try {
-    const ls = ctx.storage && ctx.storage.getItem(seasonKey(ctx.user, 'vigilanceCases', ctx.season));
+    const ls = ctx.storage && ctx.storage.getItem(ctx.user + ':vigilanceCases');
     if (ls) {
       const parsed = JSON.parse(ls);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -145,6 +144,11 @@ export const SOURCES = [
     fields: (e) => [['الصنف', e.category], ['الإجراءات', e.actions], ['الأولوية', e.priority],
       ['الحالة', e.status], ['ملاحظات', e.notes], ['المتابعة المقبلة', e.nextFollowup],
       ['عدد سجلات التتبع', (e.trackingLogs && e.trackingLogs.length) ? String(e.trackingLogs.length) : '']] },
+  { key: 'behaviorlog', label: 'سجل السلوكات', icon: '📒', color: '#0e8f98',
+    get: (c) => arr(c.behaviorLog).map((e) => ({ ...e, studentName: e.name })),
+    date: (e) => e.date,
+    brief: (e) => ({ action: first(e.kind) || 'سلوك', notes: first(e.actions, e.desc) }),
+    fields: (e) => [['نوع السلوك', e.kind], ['وصف السلوك', e.desc], ['الإجراءات المتخذة', e.actions]] },
   { key: 'behavior', label: 'رصد السلوك', icon: '🧭', color: '#0e8f98',
     get: (c, ctx) => behaviorRows(Array.isArray(c.behaviorFiles) ? c.behaviorFiles : [], ctx.today),
     date: (e) => e.date,
