@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { useCollection, useCurrentPortal, useProfile, useStudents } from '../store/hooks.js';
 import { getState } from '../store/legacyStore.js';
 import * as B from './behaviorLogic.js';
+import GateTable from '../gates/GateTable.jsx';
+import { BEHAVIOR_GATE } from '../gates/gateLogic.js';
 import { printBehaviorReport, exportBehaviorWord } from './behaviorPrint.js';
 import { acFillField, acSetup } from '../autocomplete/studentAutocomplete.js';
 import { cleanClassValue } from '../students/cleanClass.js';
@@ -557,7 +559,24 @@ function BehaviorBody() {
 }
 
 // المرحلة 18: رصد السلوك — يُرسم داخل #mountBehavior في صفحة toolBehavior القديمة (شريط العودة بقي في body.html)
+// «سجل السلوكات» (الافتراضي): استمارة + جدول + طباعة؛ وتبقى ملفات الرصد الأسبوعي القديمة في تبويب ثانٍ حتى لا تضيع بياناتها.
+// المكوّنان يبقيان مركَّبين ويُخفى غير المحدد (كي لا تضيع مسودة الاستمارة عند التبديل).
+function BehaviorTabs() {
+  const active = useCurrentPortal() === 'behavior';
+  const [tab, setTab] = useState(0);
+  return (
+    <>
+      <div className="pg-tabs">
+        <button type="button" className={tab === 0 ? 'on' : ''} onClick={() => setTab(0)}>📒 سجل السلوكات</button>
+        <button type="button" className={tab === 1 ? 'on' : ''} onClick={() => setTab(1)}>🗂️ ملفات الرصد الأسبوعي</button>
+      </div>
+      <GateTable gate={BEHAVIOR_GATE} active={active} hidden={tab !== 0} />
+      <div style={tab !== 1 ? { display: 'none' } : undefined}><BehaviorBody /></div>
+    </>
+  );
+}
+
 export default function BehaviorPortal({ mount }) {
   if (!mount) return null;
-  return createPortal(<BehaviorBody />, mount);
+  return createPortal(<BehaviorTabs />, mount);
 }
