@@ -5,7 +5,7 @@
 export const COLLECTION_KEYS = [
   'parentCalls', 'parentMeetings', 'followUp', 'interviewArchive', 'reintegrationArchive', 'absenceArchive',
   'taskLog', 'violenceArchive', 'contactsArchive', 'workshopsArchive', 'specialNeedsArchive', 'vigilanceCases',
-  'behaviorFiles', 'pdAssocArchive', 'pdHealthArchive', 'socialCases', 'healthCases', 'pswPrograms',
+  'behaviorFiles', 'pdAssocArchive', 'pdHealthArchive', 'socialCases', 'healthCases', 'behaviorLog',
 ];
 
 export const appData = {};
