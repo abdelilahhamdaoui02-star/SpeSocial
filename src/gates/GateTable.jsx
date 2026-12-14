@@ -22,13 +22,17 @@ export default function GateTable({ gate, active, hidden = false }) {
   // سجل الاتصال فقط: يُعرض ويُطبع حسب الشهر (الافتراضي الشهر الحالي، و«كل الأشهر» لإظهار الجميع)
   const byMonthMode = gate.id === 'calls' || !!gate.monthField;
   const [month, setMonth] = useMonthFilter();
-  const monthRows = (all) => (byMonthMode ? byMonth(all, month, 'date') : all);
+  // تصفية بالقسم (للبوابات التي تحدّد gate.classField): عرض تلاميذ قسم واحد فقط
+  const [cls, setCls] = useState('');
+  const classes = useMemo(() => (gate.classField ? [...new Set(rows.map((r) => String(r[gate.classField] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar', { numeric: true })) : []), [gate, rows]);
+  const byClass = (all) => (gate.classField && cls ? all.filter((r) => String(r[gate.classField] || '').trim() === cls) : all);
+  const monthRows = (all) => byClass(byMonthMode ? byMonth(all, month, 'date') : all);
   const refs = useRef({});
   const rootRef = useRef(null);
   const fileRef = useRef(null);
   const editId = useRef(null);
 
-  const model = useMemo(() => tableModel(gate, byMonthMode ? byMonth(rows, month, 'date') : rows, q), [gate, rows, q, month, byMonthMode]);
+  const model = useMemo(() => tableModel(gate, monthRows(rows), q), [gate, rows, q, month, byMonthMode, cls]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fillForm = (values) => {
     for (const f of gate.fields) { const el = refs.current[f.k]; if (el) el.value = values[f.k]; }
@@ -74,10 +78,13 @@ export default function GateTable({ gate, active, hidden = false }) {
   const HIDE_IN_PRINT = ['massar', 'school'];
   const printFields = () => (gate.columns ? gate.columns : gate.printKeys ? gate.fields.filter((f) => gate.printKeys.includes(f.k)) : gate.fields.filter((f) => gate.id !== 'calls' || !HIDE_IN_PRINT.includes(f.k)));
   const printTitleOf = () => {
-    if (!byMonthMode || !month) return gate.print;
-    const [y, m] = month.split('-');
-    const name = new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('ar-MA', { month: 'long', year: 'numeric' });
-    return gate.print + ' — ' + name;
+    let t = gate.print;
+    if (byMonthMode && month) {
+      const [y, m] = month.split('-');
+      t += ' — ' + new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('ar-MA', { month: 'long', year: 'numeric' });
+    }
+    if (gate.classField && cls) t += ' — القسم ' + cls;
+    return t;
   };
   const print = () => openReport(printTitleOf(), printFields(), filterRows(monthRows(currentRows(gate)), q));
 
@@ -167,6 +174,13 @@ export default function GateTable({ gate, active, hidden = false }) {
             </>
           ) : null}
           {byMonthMode ? <MonthFilter value={month} onChange={setMonth} /> : null}
+          {gate.classField ? (
+            <select className="pg-cls" value={cls} onChange={(e) => setCls(e.target.value)} aria-label="تصفية حسب القسم" title="عرض تلاميذ قسم واحد فقط"
+              style={{ padding: '7px 10px', border: '1.5px solid #cbd5e1', borderRadius: 8, fontFamily: "'Cairo',sans-serif", fontSize: '0.85rem', background: '#fff' }}>
+              <option value="">🏫 كل الأقسام</option>
+              {classes.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          ) : null}
           {gate.print ? <button type="button" className="pg-btn" onClick={print}>🖨️ معاينة وطباعة</button> : null}
           <input className="pg-q" placeholder="🔍 بحث..." value={qRaw} onChange={(e) => setQRaw(e.target.value)} />
         </div>
