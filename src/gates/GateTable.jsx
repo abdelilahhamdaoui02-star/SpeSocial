@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCollection } from '../store/hooks.js';
 import { getState } from '../store/legacyStore.js';
-import { getSession } from '../session/installSession.js';
 import {
   tableModel, filterRows, defaultValues, editValues, readDraft, validateDraft, saveRows, findRow, removeRow, parseImport, NO_RECORDS_TEXT,
 } from './gateLogic.js';
 import { columnsOf, appendAction } from './gateLogic.js';
-import { MonthFilter, useMonthFilter, byMonth } from '../print/MonthFilter.jsx';
 import { openReport } from './printModal.js';
 import { acSetup } from '../autocomplete/studentAutocomplete.js';
+import { MonthFilter, useMonthFilter, byMonth } from '../print/MonthFilter.jsx';
 
 // دائماً من المخزن لحظة النقر (لا من آخر رسم) حتى لا نقرأ نسخة قديمة عند نقرتين متتاليتين
 const currentRows = (gate) => getState().collections[gate.key] ?? [];
@@ -20,14 +19,16 @@ export default function GateTable({ gate, active, hidden = false }) {
   const [rows, setRows] = useCollection(gate.key);
   const [qRaw, setQRaw] = useState('');
   const q = qRaw.trim();
-  const [month, setMonth] = useMonthFilter(); // تصفية بالشهر: لا تظهر إلا في البوابات التي تحدّد gate.monthField
-  const monthRows = useMemo(() => (gate.monthField ? byMonth(rows, month, gate.monthField) : rows), [gate, rows, month]);
+  // سجل الاتصال فقط: يُعرض ويُطبع حسب الشهر (الافتراضي الشهر الحالي، و«كل الأشهر» لإظهار الجميع)
+  const byMonthMode = gate.id === 'calls' || !!gate.monthField;
+  const [month, setMonth] = useMonthFilter();
+  const monthRows = (all) => (byMonthMode ? byMonth(all, month, 'date') : all);
   const refs = useRef({});
   const rootRef = useRef(null);
   const fileRef = useRef(null);
   const editId = useRef(null);
 
-  const model = useMemo(() => tableModel(gate, monthRows, q), [gate, monthRows, q]);
+  const model = useMemo(() => tableModel(gate, byMonthMode ? byMonth(rows, month, 'date') : rows, q), [gate, rows, q, month, byMonthMode]);
 
   const fillForm = (values) => {
     for (const f of gate.fields) { const el = refs.current[f.k]; if (el) el.value = values[f.k]; }
@@ -72,10 +73,13 @@ export default function GateTable({ gate, active, hidden = false }) {
   // حقول لا تظهر في الطباعة (تبقى في الاستمارة والجدول وExcel)
   const HIDE_IN_PRINT = ['massar', 'school'];
   const printFields = () => (gate.columns ? gate.columns : gate.printKeys ? gate.fields.filter((f) => gate.printKeys.includes(f.k)) : gate.fields.filter((f) => gate.id !== 'calls' || !HIDE_IN_PRINT.includes(f.k)));
-  const shownRows = () => { const all = currentRows(gate); return filterRows(gate.monthField ? byMonth(all, month, gate.monthField) : all, q); };
-  const print = () => openReport(gate.print, printFields(), shownRows());
-  // التصدير إلى Excel (ExcelJS وشعار الوزارة) من طبقة الجلسة؛ لا يعتمد على حالة React
-  const exportXlsx = () => { getSession().pgExportXlsx(gate, shownRows()); };
+  const printTitleOf = () => {
+    if (!byMonthMode || !month) return gate.print;
+    const [y, m] = month.split('-');
+    const name = new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('ar-MA', { month: 'long', year: 'numeric' });
+    return gate.print + ' — ' + name;
+  };
+  const print = () => openReport(printTitleOf(), printFields(), filterRows(monthRows(currentRows(gate)), q));
 
   const onImport = (e) => {
     const input = e.target;
@@ -162,9 +166,8 @@ export default function GateTable({ gate, active, hidden = false }) {
               <input type="file" hidden accept=".xlsx,.xls,.csv" ref={fileRef} onChange={onImport} />
             </>
           ) : null}
-          <button type="button" className="pg-btn gray" onClick={exportXlsx}>📤 تصدير Excel</button>
+          {byMonthMode ? <MonthFilter value={month} onChange={setMonth} /> : null}
           {gate.print ? <button type="button" className="pg-btn" onClick={print}>🖨️ معاينة وطباعة</button> : null}
-          {gate.monthField ? <MonthFilter value={month} onChange={setMonth} /> : null}
           <input className="pg-q" placeholder="🔍 بحث..." value={qRaw} onChange={(e) => setQRaw(e.target.value)} />
         </div>
       </div>
