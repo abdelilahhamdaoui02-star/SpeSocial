@@ -54,7 +54,7 @@ export const PORTALS = [
     "color": "c-teal",
     "icon": "<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4h6v3H9z\"/><path d=\"M7 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><path d=\"M8 14l3 3 5-6\"/></svg>",
     "label": [
-      "رصد السلوك"
+      "سجل السلوكات"
     ]
   },
   {
@@ -87,13 +87,13 @@ export const PORTALS = [
     ]
   },
   {
-    "id": "pswork",
+    "id": "iip",
     "group": "portals",
     "color": "c-teal",
     "icon": "<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z\"/><path d=\"M8 12h2l1.5-2.5L13 14l1-2h2\"/></svg>",
     "label": [
-      "ورشات المهارات",
-      "النفسية والاجتماعية"
+      "البرنامج التدخلي",
+      "الفردي"
     ]
   },
   {
