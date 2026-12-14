@@ -87,13 +87,13 @@ export const PORTALS = [
     ]
   },
   {
-    "id": "iip",
+    "id": "pswork",
     "group": "portals",
     "color": "c-teal",
     "icon": "<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z\"/><path d=\"M8 12h2l1.5-2.5L13 14l1-2h2\"/></svg>",
     "label": [
-      "البرنامج التدخلي",
-      "الفردي"
+      "ورشات المهارات",
+      "النفسية والاجتماعية"
     ]
   },
   {
