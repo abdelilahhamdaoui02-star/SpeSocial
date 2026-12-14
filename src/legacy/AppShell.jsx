@@ -1,7 +1,7 @@
 // هيكل الصفحة (الترويسة والبوابة الرئيسية وصفحات الأدوات وتذييل المطوّر) — كان src/legacy/body.html ويُحقَن بـ dangerouslySetInnerHTML (الخطوة 48).
 // المعرّفات والأصناف كما كانت حرفياً لأن الأنماط (styles.js) وبقية الوحدات تعتمد عليها؛ والأقسام الديناميكية فراغات تُرسم فيها مكوّنات React عبر createPortal من LegacyApp.
 // الهيكل ثابت: memo بلا خصائص فلا يُعاد رسمه أبداً، فتبقى تعديلات DOM التي تجريها وحدات الجلسة والتنقل (صنف open وdisplay وأسماء المستخدم) كما هي.
-import { memo, useEffect } from 'react';
+import { memo } from 'react';
 import { goHome } from '../navigation.js';
 import { toolDomId } from '../nav/navLogic.js';
 import { useCurrentPortal, useEntered } from '../store/hooks.js';
@@ -17,7 +17,7 @@ const TOOLS = [
   { id: "toolPrintdocs", title: "🏥 بوابة الإحالة والإخبار الصحي", avatarId: "bbAvatarPrint", nameId: "bbNamePrint", mount: "mountPrintdocs", hero: "mountPrintdocsHero", heroStyle: { background: "linear-gradient(135deg,#0a1f3d 0%,#1a3a5c 55%,#1e4976 100%)", padding: "20px 20px 0", position: "relative", overflow: "hidden" }, mountStyle: { paddingTop: "14px" } },
   { id: "toolInterview", title: "🗂 نموذج تقرير المقابلة الفردية", avatarId: "bbAvatar", nameId: "bbName", mount: "mountInterview" },
   { id: "toolReintegration", title: "📋 نموذج تتبع إعادة الإدماج المدرسي", avatarId: "bbAvatar", nameId: "bbName", mount: "mountReintegration" },
-  { id: "toolPswork", title: "🧠 ورشات المهارات النفسية والاجتماعية", barStyle: { background: "linear-gradient(90deg,#1e3a8a,#2563eb)" }, mount: "mountPswork", nested: true },
+  { id: "toolIip", title: "🧩 البرنامج التدخلي الفردي — المختص الاجتماعي", barStyle: { background: "linear-gradient(90deg,#0f5e63,#14909a)" }, mount: "mountIip", nested: true },
   { id: "toolAbsence", title: "🚨 نموذج تتبع التلاميذ الأكثر غياباً", barStyle: { background: "linear-gradient(90deg,#92400e,#d97706)" }, mount: "mountAbsence" },
   { id: "toolParents", title: "📞 التواصل مع أولياء الأمور", noUserTitle: true, mount: "mountParents", nested: true },
   { id: "toolSocial", title: "🤝 سجل الحالات الاجتماعية والصحية", noUserTitle: true, mount: "mountSocial", nested: true },
@@ -29,7 +29,7 @@ const TOOLS = [
   { id: "toolWorkshops", title: "🎯 الورشات والأنشطة التربوية", barStyle: { background: "linear-gradient(90deg,#92400e,#d97706)" }, avatarId: "bbAvatarWorkshops", nameId: "bbNameWorkshops", mount: "mountWorkshops" },
   { id: "toolSpecialNeeds", title: "♿ وضعية إعاقة وصعوبات التعلم", barStyle: { background: "linear-gradient(90deg,#1d4ed8,#2563eb)" }, avatarId: "bbAvatarSN", nameId: "bbNameSN", mount: "mountSpecialNeeds" },
   { id: "toolVigilance", title: "خلية اليقظة — التلاميذ في وضعية حرجة", avatarId: "bbAvatar", nameId: "bbName", mount: "mountVigilance" },
-  { id: "toolBehavior", title: "رصد السلوك — الجدول الأسبوعي للسلوكات", avatarId: "bbAvatar", nameId: "bbName", mount: "mountBehavior", nested: true },
+  { id: "toolBehavior", title: "📒 سجل السلوكات", avatarId: "bbAvatar", nameId: "bbName", mount: "mountBehavior", nested: true },
 ];
 
 // صفحة البوابة ظاهرة (فئة active) حين تكون هي البوابة المفتوحة؛ كانت navigation.js تبدّل الفئة بـclassList
@@ -61,35 +61,11 @@ function ToolPage({ t }) {
   );
 }
 
-// الصفحة الرئيسية: تظهر بعد الدخول دائماً (حتى عند فتح بوابة)، فتبقى قائمة البوابات ثابتة؛ تُرسم صفحة البوابة داخل لوحة الإحصائيات
+// الصفحة الرئيسية: تظهر بعد الدخول وما دامت لا توجد بوابة مفتوحة (كانت تُبدَّل بـstyle.display من navigation وsessionFlow)
 function PortalLanding({ children }) {
   const current = useCurrentPortal();
   const entered = useEntered();
-  // نُبقي on-home على body طوال الجلسة (حتى عند فتح بوابة) ليبقى شكل الترويسة والقائمة الجانبية كما في الرئيسية
-  useEffect(() => {
-    if (!entered) return undefined;
-    const b = document.body;
-    const keep = () => { if (!b.classList.contains('on-home')) b.classList.add('on-home'); };
-    keep();
-    const mo = new MutationObserver(keep);
-    mo.observe(b, { attributes: true, attributeFilter: ['class'] });
-    return () => mo.disconnect();
-  }, [entered]);
-  return <div id="portalLanding" className={current ? 'has-tool' : undefined} style={{ display: entered ? 'block' : 'none' }}>{children}</div>;
-}
-
-// لوحة الوسط: الإحصائيات حين لا توجد بوابة مفتوحة، وإلا صفحة البوابة المفتوحة في نفس المكان
-function StatsSection() {
-  const current = useCurrentPortal();
-  return (
-    <section className={current ? 'hp-panel hp-stats has-tool' : 'hp-panel hp-stats'} aria-label="إحصائيات">
-      <div className="hp-stats-head" id="mountStatsHead"></div>
-      <div className="hp-inner" id="mountStatsKpis"></div>
-      <div className="hp-inner hp-chart-card" id="mountStatsChart"></div>
-      <div className="hp-inner hp-news-card" id="mountNews"></div>
-      {TOOLS.map((t) => <ToolPage key={t.id} t={t} />)}
-    </section>
-  );
+  return <div id="portalLanding" style={{ display: entered && !current ? 'block' : 'none' }}>{children}</div>;
 }
 
 function AppShell() {
@@ -99,7 +75,7 @@ function AppShell() {
         <div id="firebaseSetupModal"></div>
         <div id="profileModal"></div>
         <div id="settingsModal"></div>
-        <div className="frozen-nav-wrap"><FrozenNav /></div>
+        <FrozenNav />
         <header className="site-header">
           <div className="header-top">
             <div className="header-brand">
@@ -193,11 +169,16 @@ function AppShell() {
                   <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect>
                   <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect>
                 </svg>
-                <span className="t-desk">البوابات</span><span className="t-mob">بوابات أخرى</span>
+                <span>بوابات أخرى</span>
               </h3>
               <div className="hp-list" id="mountTilesOthers"></div>
             </section>
-            <StatsSection />
+            <section className="hp-panel hp-stats" aria-label="إحصائيات">
+              <div className="hp-stats-head" id="mountStatsHead"></div>
+              <div className="hp-inner" id="mountStatsKpis"></div>
+              <div className="hp-inner hp-chart-card" id="mountStatsChart"></div>
+              <div className="hp-inner hp-news-card" id="mountNews"></div>
+            </section>
             <section className="hp-panel hp-portals" aria-label="البوابات">
               <h3 className="hp-panel-title">
                 <svg className="" viewBox="0 0 24 24" aria-hidden="true">
@@ -213,6 +194,7 @@ function AppShell() {
           </div>
           <div className="hp-report" id="mountHomeReport"></div>
         </PortalLanding>
+        {TOOLS.map((t) => <ToolPage key={t.id} t={t} />)}
       </div>
       <div className="dev-footer" style={{ background: "linear-gradient(135deg,#0f2744,#1a3a5c)", color: "rgba(255,255,255,0.6)", textAlign: "center", padding: "12px 20px", fontSize: "0.74rem", direction: "rtl", borderTop: "2px solid rgba(200,169,74,0.3)" }}>
         <span style={{ color: "rgba(200,169,74,0.9)" }}>{" تم البرمجة والتطوير بواسطة:"}</span>
