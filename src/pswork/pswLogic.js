@@ -3,6 +3,7 @@
 //   { id, cycle, level, cls, theme, notes, sessions: [ { date:'YYYY-MM-DD', from:'HH:MM', to:'HH:MM', title, done, absent:[اسم تلميذ] } × 4 ] }
 export const PSW_KEY = 'pswPrograms';
 export const SESSIONS_COUNT = 4;
+export const MAX_MEMBERS = 20; // الحد الأقصى للتلاميذ المشاركين في مجموعة الورشات
 export const CYCLES = ['الابتدائي', 'الثانوي الإعدادي', 'الثانوي التأهيلي'];
 
 export const MSG = {
@@ -12,6 +13,7 @@ export const MSG = {
   DELETE: 'حذف برمجة هذا القسم نهائياً؟',
   EMPTY: '📂 لا توجد برمجة بعد. اضغط «إضافة» لبرمجة ورشات قسم.',
   NO_RESULTS: '🔍 لا توجد نتائج تطابق البحث.',
+  MAX_REACHED: '⚠️ بلغتَ الحد الأقصى: 20 تلميذاً في المجموعة.',
   NO_STUDENTS: 'لا يوجد تلاميذ لهذا القسم في لائحة التلاميذ.',
   EXPORT_FAIL: 'تعذّر إنشاء ملف Excel.',
 };
@@ -19,7 +21,7 @@ export const MSG = {
 const v = (x) => String(x == null ? '' : x).trim();
 export const blankSession = () => ({ date: '', from: '', to: '', title: '', done: false, absent: [] });
 export const blankProgram = (now = Date.now()) => ({
-  id: 'psw_' + now, cycle: '', level: '', cls: '', theme: '', notes: '',
+  id: 'psw_' + now, cycle: '', level: '', cls: '', theme: '', notes: '', members: [],
   sessions: Array.from({ length: SESSIONS_COUNT }, blankSession),
 });
 export const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -32,7 +34,8 @@ export function normalize(p) {
     const s = (src.sessions && src.sessions[i]) || {};
     return { date: v(s.date), from: v(s.from), to: v(s.to), title: v(s.title), done: !!s.done, absent: Array.isArray(s.absent) ? s.absent.map(String) : [] };
   });
-  return { ...base, id: v(src.id) || base.id, cycle: v(src.cycle), level: v(src.level), cls: v(src.cls), theme: v(src.theme), notes: v(src.notes), sessions };
+  const members = Array.isArray(src.members) ? [...new Set(src.members.map(v).filter(Boolean))].slice(0, MAX_MEMBERS) : [];
+  return { ...base, id: v(src.id) || base.id, cycle: v(src.cycle), level: v(src.level), cls: v(src.cls), theme: v(src.theme), notes: v(src.notes), members, sessions };
 }
 
 export const normalizeAll = (list) => (Array.isArray(list) ? list.map(normalize) : []);
@@ -71,6 +74,22 @@ export function studentsOfClass(students, cls) {
     .map((s) => ({ name: v(s.fullName || s.name), massar: v(s.massar), gender: v(s.gender) }))
     .filter((s) => s.name)
     .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+}
+
+// التلاميذ المشاركون في مجموعة الورشات (يحدّدهم المستخدم يدوياً من لائحة القسم، بحد أقصى 20).
+// برمجة قديمة بلا تحديد (members فارغة) ← يُعتبر كل تلاميذ القسم مشاركين، فلا يتغير شيء في بياناتها.
+export function rosterOf(program, students) {
+  const all = studentsOfClass(students, program && program.cls);
+  const m = program && Array.isArray(program.members) ? program.members : [];
+  return m.length ? all.filter((s) => m.includes(s.name)) : all;
+}
+
+// تبديل مشارك: إضافة (ما لم يبلغ الحد الأقصى) أو إزالة. تُعيد { members, blocked }
+export function toggleMember(members, name) {
+  const cur = Array.isArray(members) ? members : [];
+  if (cur.includes(name)) return { members: cur.filter((x) => x !== name), blocked: false };
+  if (cur.length >= MAX_MEMBERS) return { members: cur, blocked: true };
+  return { members: [...cur, name], blocked: false };
 }
 
 // حضور جلسة: عدد الحاضرين = تلاميذ القسم − الغائبين المسجَّلين
