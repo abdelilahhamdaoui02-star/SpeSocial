@@ -14,3 +14,14 @@ export function printHtml(html, doc = document) {
   if (!imgs.length || imgs.every((i) => i.complete)) setTimeout(go, 150);
   else { imgs.forEach((i) => { i.onload = i.onerror = () => { if (imgs.every((x) => x.complete)) go(); }; }); setTimeout(go, 1500); }
 }
+
+// تحميل الصفحة كملف Word (.doc): Word يفتح HTML مباشرة؛ نضيف مساحات أسماء Office ليُعرض الاتجاه العربي والجداول كما في المعاينة.
+export function downloadWord(html, fileName, doc = document) {
+  const wrapped = String(html).replace('<html ', '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" ');
+  const blob = new Blob(['﻿', wrapped], { type: 'application/msword;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = doc.createElement('a');
+  a.href = url; a.download = String(fileName || 'document').replace(/[\\/:*?"<>|]+/g, '-') + '.doc';
+  doc.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
