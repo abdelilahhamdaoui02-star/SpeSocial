@@ -1,12 +1,12 @@
 // بوابة «ورشات المهارات النفسية والاجتماعية» — على طريقة صفحة مسار: برمجة 4 ورشات لكل قسم (تاريخ ووقت)،
 // جدول الأقسام المبرمجة، لائحة تلاميذ كل قسم مع تسجيل الغياب لكل ورشة، وتصدير Excel.
 // البيانات: المجموعة pswPrograms (تُحفظ لكل موسم دراسي، انظر src/season).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useCollection, useCurrentPortal, useProfile, useStudents } from '../store/hooks.js';
 import { getLogo } from '../settings/logoStore.js';
 import { DEFAULT_MINISTRY, directorateOf, institutionOf } from '../institution/institutionLogic.js';
-import { printHtml } from './pswPrint.js';
+import { downloadWord } from './pswPrint.js';
 import { classOptions } from '../settings/studentsLogic.js';
 import { showToast } from '../ui/toast.js';
 import {
@@ -109,8 +109,27 @@ function StudentsModal({ program, students, onSave, onClose }) {
 }
 
 
+// معاينة قبل الطباعة: الصفحة نفسها التي ستُطبع (iframe)، ومنها الطباعة أو تحميل Word
+function PreviewDialog({ html, name, onClose }) {
+  const ref = useRef(null);
+  const doPrint = () => { const w = ref.current && ref.current.contentWindow; if (w) { w.focus(); w.print(); } };
+  return (
+    <div className="psw-ov" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="psw-box psw" role="dialog" aria-label="معاينة قبل الطباعة" style={{ maxWidth: 1000 }}>
+        <h3>👁️ معاينة قبل الطباعة</h3>
+        <iframe ref={ref} title="معاينة" srcDoc={html} style={{ width: '100%', height: '65vh', border: '1px solid var(--border,#d1d5db)', borderRadius: 10, background: '#fff' }} />
+        <div className="psw-bar" style={{ marginTop: 12 }}>
+          <button type="button" className="psw-btn pri" onClick={doPrint}>🖨 طباعة</button>
+          <button type="button" className="psw-btn ok" onClick={() => downloadWord(html, name)}>📝 تحميل Word</button>
+          <button type="button" className="psw-btn" onClick={onClose}>إغلاق</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // بطاقة «الغياب»: إدخال غياب كل ورشة على حدة + طباعة ورقة الغياب (مسجَّلة أو فارغة)
-function AbsenceCard({ list, students, header, onSave }) {
+function AbsenceCard({ list, students, header, onSave, onPreview }) {
   const [id, setId] = useState('');
   const [idx, setIdx] = useState(0);
   const [absent, setAbsent] = useState([]);
@@ -138,7 +157,7 @@ function AbsenceCard({ list, students, header, onSave }) {
   const printSheet = (blank) => {
     if (!program) return;
     const p = { ...program, sessions: program.sessions.map((s, i) => (i === idx ? { ...s, absent } : s)) };
-    printHtml(attendanceSheetHtml({ program: p, index: idx, students: roster, header, blank }));
+    onPreview(attendanceSheetHtml({ program: p, index: idx, students: roster, header, blank }), (blank ? 'ورقة-غياب-فارغة-' : 'ورقة-غياب-') + program.cls + '-ورشة-' + (idx + 1));
   };
 
   return (
@@ -210,9 +229,10 @@ function PsworkBody() {
   const [cycle, setCycle] = useState('');
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
+  const [preview, setPreview] = useState(null);      // { html, name } معاينة قبل الطباعة
   const [memOpen, setMemOpen] = useState(true);   // لوحة اختيار المشاركين: مفتوحة للتحديد، تُطوى بعده إلى أيقونة
 
-  useEffect(() => { if (!active) { setForm(null); setModal(null); setMsg(''); setAbsOpen(false); } }, [active]);
+  useEffect(() => { if (!active) { setForm(null); setModal(null); setPreview(null); setMsg(''); setAbsOpen(false); } }, [active]);
 
   const shown = useMemo(() => sortList(filterList(list, { cycle, text })), [list, cycle, text]);
   const sum = useMemo(() => summary(list), [list]);
@@ -254,13 +274,13 @@ function PsworkBody() {
           <div><label>بحث (القسم / المستوى / المحور)</label><input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="🔍 ابحث..." /></div>
           <button type="button" className="psw-btn ok" onClick={() => { setMsg(''); setMemOpen(true); setForm(blankProgram()); }}>➕ إضافة</button>
           <button type="button" className="psw-btn" onClick={() => setAbsOpen((o) => !o)}>{absOpen ? '✖ إخفاء الغياب' : '📝 الغياب'}</button>
-          <button type="button" className="psw-btn" disabled={!shown.length} onClick={() => printHtml(scheduleHtml({ list: shown, header: header() }))}>🖨 طباعة البرمجة</button>
+          <button type="button" className="psw-btn" disabled={!shown.length} onClick={() => setPreview({ html: scheduleHtml({ list: shown, header: header() }), name: 'برمجة-ورشات-المهارات-النفسية-والاجتماعية' })}>🖨 معاينة وطباعة البرمجة</button>
           <button type="button" className="psw-btn" disabled={!shown.length} onClick={() => exportXlsx(exportRows(shown), 'الورشات', 'ورشات-المهارات-النفسية-الاجتماعية')}>⬇ تصدير</button>
         </div>
         {msg && <div style={{ marginTop: 10, fontWeight: 700, color: msg.startsWith('✅') ? '#15803d' : '#b91c1c' }}>{msg}</div>}
       </div>
 
-      {absOpen && <AbsenceCard list={list} students={students} header={header()} onSave={saveAttendance} />}
+      {absOpen && <AbsenceCard list={list} students={students} header={header()} onSave={saveAttendance} onPreview={(html, name) => setPreview({ html, name })} />}
 
       {form && (
         <div className="psw-card">
@@ -372,6 +392,7 @@ function PsworkBody() {
         ) : <div className="psw-empty">{list.length ? MSG.NO_RESULTS : MSG.EMPTY}</div>}
       </div>
 
+      {preview && <PreviewDialog html={preview.html} name={preview.name} onClose={() => setPreview(null)} />}
       {modal && <StudentsModal program={modal} students={students} onSave={saveAttendance} onClose={() => setModal(null)} />}
     </div>
   );
