@@ -12,7 +12,7 @@ import { showToast } from '../ui/toast.js';
 import {
   PSW_KEY, CYCLES, MSG, SESSIONS_COUNT, blankProgram, clone, normalize, normalizeAll, canSave, isDuplicate, upsert, guessCycle,
   fmtDate, fmtTime, studentsOfClass, attendanceOf, toggleAbsent, summary, filterList, sortList, exportRows, studentRows,
-  attendanceSheetHtml, scheduleHtml,
+  attendanceSheetHtml, scheduleHtml, MAX_MEMBERS, rosterOf, toggleMember,
 } from './pswLogic.js';
 
 const CSS = `
@@ -45,6 +45,9 @@ const CSS = `
 .psw-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;display:flex;align-items:center;justify-content:center;padding:14px}
 .psw-box{background:var(--surface,#fff);color:var(--text,#111827);border-radius:16px;max-width:900px;width:100%;max-height:90vh;overflow:auto;padding:18px;direction:rtl}
 .psw-abs{background:#fee2e2}
+.psw-members{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-height:320px;overflow:auto;border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:8px}
+.psw .psw-mem{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:.86rem;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.psw-mem.on{background:#dbeafe;border-color:#93c5fd;font-weight:700}.psw-mem.off{opacity:.45;cursor:not-allowed}
 @media(max-width:700px){.psw-sess{grid-template-columns:1fr 1fr}}
 @media print{.psw-ov{position:static;background:none}.psw-box{max-height:none;box-shadow:none}.psw-noprint{display:none!important}}
 `;
@@ -62,7 +65,7 @@ const exportXlsx = (rows, sheet, file) => {
 
 function StudentsModal({ program, students, onSave, onClose }) {
   const [p, setP] = useState(() => clone(program));
-  const list = useMemo(() => studentsOfClass(students, p.cls), [students, p.cls]);
+  const list = useMemo(() => rosterOf(p, students), [students, p]);
   const toggle = (k, name) => setP((cur) => ({ ...cur, sessions: cur.sessions.map((s, i) => (i === k ? toggleAbsent(s, name) : s)) }));
   const stat = (s) => attendanceOf(s, list);
   return (
@@ -115,7 +118,7 @@ function AbsenceCard({ list, students, header, onSave }) {
   const [note, setNote] = useState('');
 
   const program = list.find((x) => x.id === id) || null;
-  const roster = useMemo(() => (program ? studentsOfClass(students, program.cls) : []), [program, students]);
+  const roster = useMemo(() => (program ? rosterOf(program, students) : []), [program, students]);
 
   // تغيّر القسم أو الورشة: نحمّل الغياب المسجَّل سابقاً
   useEffect(() => {
@@ -215,7 +218,9 @@ function PsworkBody() {
 
   const setField = (k, val) => setForm((f) => ({ ...f, [k]: val }));
   const setSess = (i, k, val) => setForm((f) => ({ ...f, sessions: f.sessions.map((s, x) => (x === i ? { ...s, [k]: val } : s)) }));
-  const pickClass = (c) => setForm((f) => ({ ...f, cls: c, cycle: f.cycle || guessCycle(c) }));
+  const pickClass = (c) => setForm((f) => ({ ...f, cls: c, cycle: f.cycle || guessCycle(c), members: c === f.cls ? f.members : [] }));
+  const classList = useMemo(() => (form ? studentsOfClass(students, form.cls) : []), [students, form && form.cls]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pickMember = (name) => { const r = toggleMember(form.members, name); if (r.blocked) { showToast(MSG.MAX_REACHED, 'error'); return; } setField('members', r.members); };
 
   const save = () => {
     if (!canSave(form)) { setMsg(MSG.CLASS_FIRST); return; }
@@ -277,6 +282,33 @@ function PsworkBody() {
             <div><label>محور الورشات</label><input type="text" value={form.theme} onChange={(e) => setField('theme', e.target.value)} placeholder="مثال: مهارات التواصل" /></div>
           </div>
 
+          {form.cls && (
+            <div style={{ marginTop: 14 }}>
+              <h3 style={{ marginBottom: 6 }}>👥 التلاميذ المشاركون في المجموعة <span style={{ fontSize: '.85rem', color: form.members.length >= MAX_MEMBERS ? '#b91c1c' : '#2563eb' }}>({form.members.length} / {MAX_MEMBERS})</span></h3>
+              <p style={{ margin: '0 0 8px', fontSize: '.8rem', color: 'var(--text-muted,#6b7280)' }}>حدّد التلاميذ المشاركين من لائحة القسم (حد أقصى {MAX_MEMBERS}). إن لم تحدّد أحداً يُعتبر كل تلاميذ القسم مشاركين.</p>
+              {classList.length ? (
+                <>
+                  <div className="psw-bar" style={{ marginBottom: 8 }}>
+                    <button type="button" className="psw-btn sm" onClick={() => setForm((f) => ({ ...f, members: classList.slice(0, MAX_MEMBERS).map((s) => s.name) }))}>تحديد أول {MAX_MEMBERS}</button>
+                    <button type="button" className="psw-btn sm" onClick={() => setField('members', [])}>↺ مسح التحديد</button>
+                  </div>
+                  <div className="psw-members">
+                    {classList.map((st, i) => {
+                      const on = form.members.includes(st.name);
+                      const full = !on && form.members.length >= MAX_MEMBERS;
+                      return (
+                        <label key={st.name + i} className={'psw-mem' + (on ? ' on' : '') + (full ? ' off' : '')}>
+                          <input type="checkbox" style={{ width: 'auto' }} checked={on} onChange={() => pickMember(st.name)} />
+                          <span>{i + 1}. {st.name}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : <div className="psw-empty">{MSG.NO_STUDENTS}</div>}
+            </div>
+          )}
+
           <h3 style={{ marginTop: 16 }}>الورشات الأربع</h3>
           {form.sessions.map((s, i) => (
             <div className="psw-sess" key={i}>
@@ -305,7 +337,7 @@ function PsworkBody() {
             <tbody>
               {shown.map((p) => (
                 <tr key={p.id}>
-                  <td><b>{p.cls}</b>{p.level && <span className="psw-h">{p.level}</span>}{p.theme && <span className="psw-h">{p.theme}</span>}</td>
+                  <td><b>{p.cls}</b>{p.members.length > 0 && <span className="psw-h">👥 {p.members.length} تلميذ(ة) مشارك(ة)</span>}{p.level && <span className="psw-h">{p.level}</span>}{p.theme && <span className="psw-h">{p.theme}</span>}</td>
                   <td>{p.cycle}</td>
                   {p.sessions.map((s, i) => (
                     <td key={i}>
