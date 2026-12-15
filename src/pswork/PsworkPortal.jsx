@@ -210,6 +210,7 @@ function PsworkBody() {
   const [cycle, setCycle] = useState('');
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
+  const [memOpen, setMemOpen] = useState(true);   // لوحة اختيار المشاركين: مفتوحة للتحديد، تُطوى بعده إلى أيقونة
 
   useEffect(() => { if (!active) { setForm(null); setModal(null); setMsg(''); setAbsOpen(false); } }, [active]);
 
@@ -219,6 +220,7 @@ function PsworkBody() {
   const setField = (k, val) => setForm((f) => ({ ...f, [k]: val }));
   const setSess = (i, k, val) => setForm((f) => ({ ...f, sessions: f.sessions.map((s, x) => (x === i ? { ...s, [k]: val } : s)) }));
   const pickClass = (c) => setForm((f) => ({ ...f, cls: c, cycle: f.cycle || guessCycle(c), members: c === f.cls ? f.members : [] }));
+  const pickClassOpen = (c) => { pickClass(c); if (c !== (form && form.cls)) setMemOpen(true); };
   const classList = useMemo(() => (form ? studentsOfClass(students, form.cls) : []), [students, form && form.cls]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickMember = (name) => { const r = toggleMember(form.members, name); if (r.blocked) { showToast(MSG.MAX_REACHED, 'error'); return; } setField('members', r.members); };
 
@@ -250,7 +252,7 @@ function PsworkBody() {
             </select>
           </div>
           <div><label>بحث (القسم / المستوى / المحور)</label><input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="🔍 ابحث..." /></div>
-          <button type="button" className="psw-btn ok" onClick={() => { setMsg(''); setForm(blankProgram()); }}>➕ إضافة</button>
+          <button type="button" className="psw-btn ok" onClick={() => { setMsg(''); setMemOpen(true); setForm(blankProgram()); }}>➕ إضافة</button>
           <button type="button" className="psw-btn" onClick={() => setAbsOpen((o) => !o)}>{absOpen ? '✖ إخفاء الغياب' : '📝 الغياب'}</button>
           <button type="button" className="psw-btn" disabled={!shown.length} onClick={() => printHtml(scheduleHtml({ list: shown, header: header() }))}>🖨 طباعة البرمجة</button>
           <button type="button" className="psw-btn" disabled={!shown.length} onClick={() => exportXlsx(exportRows(shown), 'الورشات', 'ورشات-المهارات-النفسية-الاجتماعية')}>⬇ تصدير</button>
@@ -266,12 +268,12 @@ function PsworkBody() {
           <div className="psw-grid">
             <div><label>القسم *</label>
               {classes.length ? (
-                <select value={form.cls} onChange={(e) => pickClass(e.target.value)}>
+                <select value={form.cls} onChange={(e) => pickClassOpen(e.target.value)}>
                   <option value="">— اختر القسم —</option>
                   {form.cls && !classes.includes(form.cls) && <option value={form.cls}>{form.cls}</option>}
                   {classes.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
-              ) : <input type="text" value={form.cls} onChange={(e) => pickClass(e.target.value)} placeholder="اكتب اسم القسم (أو استورد لائحة التلاميذ)" />}
+              ) : <input type="text" value={form.cls} onChange={(e) => pickClassOpen(e.target.value)} placeholder="اكتب اسم القسم (أو استورد لائحة التلاميذ)" />}
             </div>
             <div><label>السلك</label>
               <select value={form.cycle} onChange={(e) => setField('cycle', e.target.value)}>
@@ -282,13 +284,21 @@ function PsworkBody() {
             <div><label>محور الورشات</label><input type="text" value={form.theme} onChange={(e) => setField('theme', e.target.value)} placeholder="مثال: مهارات التواصل" /></div>
           </div>
 
-          {form.cls && (
+          {form.cls && !memOpen && (
+            <div style={{ marginTop: 14 }}>
+              <button type="button" className="psw-btn pri" onClick={() => setMemOpen(true)} title="عرض لائحة التلاميذ وتعديل التحديد">
+                👥 التلاميذ المشاركون <span style={{ background: '#fff', color: '#1d4ed8', borderRadius: 999, padding: '1px 9px', marginInlineStart: 6 }}>{form.members.length ? form.members.length : 'الكل'}{form.members.length ? ' / ' + MAX_MEMBERS : ''}</span> ▾
+              </button>
+            </div>
+          )}
+          {form.cls && memOpen && (
             <div style={{ marginTop: 14 }}>
               <h3 style={{ marginBottom: 6 }}>👥 التلاميذ المشاركون في المجموعة <span style={{ fontSize: '.85rem', color: form.members.length >= MAX_MEMBERS ? '#b91c1c' : '#2563eb' }}>({form.members.length} / {MAX_MEMBERS})</span></h3>
               <p style={{ margin: '0 0 8px', fontSize: '.8rem', color: 'var(--text-muted,#6b7280)' }}>حدّد التلاميذ المشاركين من لائحة القسم (حد أقصى {MAX_MEMBERS}). إن لم تحدّد أحداً يُعتبر كل تلاميذ القسم مشاركين.</p>
               {classList.length ? (
                 <>
                   <div className="psw-bar" style={{ marginBottom: 8 }}>
+                    <button type="button" className="psw-btn ok sm" onClick={() => setMemOpen(false)}>✔ تم التحديد</button>
                     <button type="button" className="psw-btn sm" onClick={() => setForm((f) => ({ ...f, members: classList.slice(0, MAX_MEMBERS).map((s) => s.name) }))}>تحديد أول {MAX_MEMBERS}</button>
                     <button type="button" className="psw-btn sm" onClick={() => setField('members', [])}>↺ مسح التحديد</button>
                   </div>
@@ -303,6 +313,9 @@ function PsworkBody() {
                         </label>
                       );
                     })}
+                  </div>
+                  <div className="psw-bar" style={{ marginTop: 8 }}>
+                    <button type="button" className="psw-btn ok" onClick={() => setMemOpen(false)}>✔ تم التحديد — طيّ اللائحة</button>
                   </div>
                 </>
               ) : <div className="psw-empty">{MSG.NO_STUDENTS}</div>}
@@ -347,7 +360,7 @@ function PsworkBody() {
                   ))}
                   <td>
                     <div className="psw-acts">
-                      <button type="button" className="psw-btn pri sm" onClick={() => { setMsg(''); setForm(clone(p)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>✏️ تعديل</button>
+                      <button type="button" className="psw-btn pri sm" onClick={() => { setMsg(''); setMemOpen(!(p.members && p.members.length)); setForm(clone(p)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>✏️ تعديل</button>
                       <button type="button" className="psw-btn sm" onClick={() => setModal(p)}>📋 قائمة التلاميذ</button>
                       <button type="button" className="psw-btn dng sm" onClick={() => del(p.id)}>🗑 حذف</button>
                     </div>
