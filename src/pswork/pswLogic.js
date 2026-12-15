@@ -146,11 +146,11 @@ export function studentRows(p, students) {
 export const iEsc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const PRINT_CSS = `
-@page{size:A4 portrait;margin:12mm}
+@page{size:A4 portrait;margin:0}  /* هامش 0 يُخفي ترويسة/تذييل المتصفح (التاريخ، العنوان، الرابط، رقم الصفحة)؛ الهامش الفعلي عبر padding الجسم */
 *{box-sizing:border-box}
-body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;color:#111;margin:0;font-size:13px}
-.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
-.hd .tx{font-size:12px;line-height:1.7}.hd img{max-height:70px;max-width:120px}
+body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;color:#111;margin:0;padding:12mm 14mm;font-size:13px}
+.hd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
+.hd img{max-height:78px;max-width:150px;object-fit:contain}.hd .tx{font-size:13px;line-height:1.7;font-weight:700}.hd .tx span{display:block}
 h1{text-align:center;font-size:18px;margin:8px 0;color:#1e3a8a}
 .meta{display:flex;flex-wrap:wrap;gap:6px 24px;margin-bottom:10px;font-size:13px}.meta b{color:#1e3a8a}
 table{width:100%;border-collapse:collapse}
@@ -163,7 +163,7 @@ th{background:#e0e7ff}td.l{text-align:right}
 
 function headerHtml(h) {
   const hh = h || {};
-  return `<div class="hd"><div class="tx">${iEsc(hh.ministry)}<br>${iEsc(hh.directorate)}<br>${iEsc(hh.institution)}</div>${hh.logo ? `<img src="${iEsc(hh.logo)}" alt="">` : ''}</div>`;
+  return `<div class="hd">${hh.logo ? `<img src="${iEsc(hh.logo)}" alt="">` : ''}<div class="tx">${[hh.ministry, hh.directorate, hh.institution].filter(Boolean).map((t) => `<span>${iEsc(t)}</span>`).join('')}</div></div>`;
 }
 const docHtml = (title, body) => `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${iEsc(title)}</title><style>${PRINT_CSS}</style></head><body>${body}</body></html>`;
 
