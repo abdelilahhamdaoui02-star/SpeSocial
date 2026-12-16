@@ -122,7 +122,7 @@ export const BEHAVIOR_ACTIONS = [
 
 export const BEHAVIOR_GATE = {
   id: 'behlog', tool: 'behavior',
-  box: 'pgBeh', key: 'behaviorLog', req: 'name', monthField: 'date', classField: 'cls',
+  box: 'pgBeh', key: 'behaviorLog', req: 'name', monthField: 'date', classField: 'cls', sortBy: 'date',
   ac: { nameId: 'pgBeh_name', massarId: 'pgBeh_massar', levelId: 'pgBeh_cls' },
   file: 'سجل-السلوكات', print: 'سجل السلوكات', title: '📒 تسجيل سلوك',
   fields: [
@@ -159,6 +159,19 @@ export const badgeIndex = (field, value) => Math.max(field.opts.indexOf(value), 
 // أعمدة الجدول: gate.columns إن وُجدت (مجموعة جزئية أو بأعمدة محسوبة get(row)) وإلا كل حقول الاستمارة
 export const columnsOf = (gate) => gate.columns || gate.fields;
 export const cellValue = (col, row) => (col.get ? col.get(row) : row[col.k]);
+
+// ترتيب تصاعدي (الأقدم أولاً) حسب gate.sortBy إن وُجد؛ ثابت (stable) فتبقى الصفوف المتساوية بترتيب إدخالها، والفارغ في الآخر
+export function sortRows(gate, rows) {
+  const k = gate && gate.sortBy;
+  if (!k) return rows;
+  return rows.map((r, i) => [r, i]).sort(([a, i], [b, j]) => {
+    const x = String(a[k] || ''); const y = String(b[k] || '');
+    if (x === y) return i - j;
+    if (!x) return 1;
+    if (!y) return -1;
+    return x < y ? -1 : 1;
+  }).map(([r]) => r);
+}
 
 export function tableModel(gate, rows, q) {
   return filterRows(rows, q).map((r, i) => ({
