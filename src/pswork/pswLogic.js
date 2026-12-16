@@ -3,12 +3,14 @@
 //   { id, cycle, level, cls, theme, notes, sessions: [ { date:'YYYY-MM-DD', from:'HH:MM', to:'HH:MM', title, done, absent:[اسم تلميذ] } × 4 ] }
 export const PSW_KEY = 'pswPrograms';
 export const SESSIONS_COUNT = 4;
+export const GROUPS = ['المجموعة 1', 'المجموعة 2']; // يمكن تقسيم القسم الواحد إلى مجموعتين (لكل مجموعة برمجتها وتلاميذها وغيابها)
 export const MAX_MEMBERS = 20; // الحد الأقصى للتلاميذ المشاركين في مجموعة الورشات
 export const CYCLES = ['الابتدائي', 'الثانوي الإعدادي', 'الثانوي التأهيلي'];
 
 export const MSG = {
   CLASS_FIRST: '⚠️ اختر القسم أولاً.',
-  DUP: '⚠️ هذا القسم مبرمج من قبل — عدّل برمجته من الجدول.',
+  DUP: '⚠️ هذا القسم (أو هذه المجموعة) مبرمج من قبل — عدّل برمجته من الجدول.',
+  GROUP_MEMBERS: '⚠️ حدّد تلاميذ هذه المجموعة أولاً (حتى لا يُحتسب كل القسم).',
   SAVED: '✅ تم حفظ برمجة الورشات.',
   DELETE: 'حذف برمجة هذا القسم نهائياً؟',
   EMPTY: '📂 لا توجد برمجة بعد. اضغط «إضافة» لبرمجة ورشات قسم.',
@@ -21,7 +23,7 @@ export const MSG = {
 const v = (x) => String(x == null ? '' : x).trim();
 export const blankSession = () => ({ date: '', from: '', to: '', title: '', done: false, absent: [] });
 export const blankProgram = (now = Date.now()) => ({
-  id: 'psw_' + now, cycle: '', level: '', cls: '', theme: '', notes: '', members: [],
+  id: 'psw_' + now, cycle: '', level: '', cls: '', group: '', theme: '', notes: '', members: [],
   sessions: Array.from({ length: SESSIONS_COUNT }, blankSession),
 });
 export const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -35,7 +37,7 @@ export function normalize(p) {
     return { date: v(s.date), from: v(s.from), to: v(s.to), title: v(s.title), done: !!s.done, absent: Array.isArray(s.absent) ? s.absent.map(String) : [] };
   });
   const members = Array.isArray(src.members) ? [...new Set(src.members.map(v).filter(Boolean))].slice(0, MAX_MEMBERS) : [];
-  return { ...base, id: v(src.id) || base.id, cycle: v(src.cycle), level: v(src.level), cls: v(src.cls), theme: v(src.theme), notes: v(src.notes), members, sessions };
+  return { ...base, id: v(src.id) || base.id, cycle: v(src.cycle), level: v(src.level), cls: v(src.cls), group: GROUPS.includes(v(src.group)) ? v(src.group) : '', theme: v(src.theme), notes: v(src.notes), members, sessions };
 }
 
 export const normalizeAll = (list) => (Array.isArray(list) ? list.map(normalize) : []);
@@ -50,7 +52,16 @@ export function guessCycle(cls) {
 
 export function canSave(p) { return !!v(p && p.cls); }
 // لا يُسمح بقسمين بنفس الاسم في الموسم نفسه
-export const isDuplicate = (list, p) => list.some((x) => x.id !== p.id && v(x.cls) === v(p.cls));
+// قسم واحد قد تكون له برمجة كاملة (بلا مجموعة) أو مجموعتان؛ لا تتكرر نفس (القسم + المجموعة)
+export const isDuplicate = (list, p) => list.some((x) => x.id !== p.id && v(x.cls) === v(p.cls) && v(x.group) === v(p.group));
+// اسم العرض: «1APIC-6 — المجموعة 1»
+export const labelOf = (p) => v(p && p.cls) + (v(p && p.group) ? ' — ' + v(p.group) : '');
+// تلاميذ القسم المحجوزون لمجموعة أخرى من القسم نفسه (فلا يُحدَّد تلميذ في مجموعتين)
+export function takenByOthers(list, p) {
+  const taken = new Map();
+  list.filter((x) => x.id !== p.id && v(x.cls) === v(p.cls) && v(x.group) !== v(p.group)).forEach((x) => (x.members || []).forEach((n) => taken.set(n, x.group || 'برمجة القسم')));
+  return taken;
+}
 
 export function upsert(list, p) {
   const n = normalize(p);
@@ -114,16 +125,16 @@ export function summary(list) {
 // ترشيح الجدول: السلك + نص (القسم/المستوى/المحور)
 export function filterList(list, { cycle = '', text = '' } = {}) {
   const t = v(text).toLowerCase();
-  return list.filter((p) => (!cycle || p.cycle === cycle) && (!t || [p.cls, p.level, p.theme].some((x) => v(x).toLowerCase().includes(t))));
+  return list.filter((p) => (!cycle || p.cycle === cycle) && (!t || [p.cls, p.group, p.level, p.theme].some((x) => v(x).toLowerCase().includes(t))));
 }
 
 // الترتيب: حسب القسم (عربياً مع الأرقام)
-export const sortList = (list) => list.slice().sort((a, b) => a.cls.localeCompare(b.cls, 'ar', { numeric: true }));
+export const sortList = (list) => list.slice().sort((a, b) => a.cls.localeCompare(b.cls, 'ar', { numeric: true }) || v(a.group).localeCompare(v(b.group), 'ar', { numeric: true }));
 
 // صفوف التصدير (Excel): صف لكل قسم بأعمدة الورشات الأربع
 export function exportRows(list) {
   return sortList(list).map((p) => {
-    const row = { 'السلك': p.cycle, 'المستوى': p.level, 'القسم': p.cls, 'المحور': p.theme };
+    const row = { 'السلك': p.cycle, 'المستوى': p.level, 'القسم': p.cls, 'المجموعة': p.group, 'المحور': p.theme };
     p.sessions.forEach((s, i) => {
       row[`الورشة ${i + 1}`] = s.date ? `${fmtDate(s.date)} ${fmtTime(s)}`.trim() : '';
       row[`إنجاز ${i + 1}`] = s.done ? 'منجزة' : (s.date ? 'مبرمجة' : '');
@@ -178,7 +189,7 @@ export function attendanceSheetHtml({ program, index, students, header, blank = 
   }).join('');
   const body = headerHtml(header)
     + `<h1>ورقة الغياب — الورشة ${index + 1}</h1><div style="text-align:center;margin-bottom:6px">ورشات المهارات النفسية والاجتماعية</div>`
-    + `<div class="meta"><span><b>القسم:</b> ${iEsc(program.cls)}</span>${program.cycle ? `<span><b>السلك:</b> ${iEsc(program.cycle)}</span>` : ''}`
+    + `<div class="meta"><span><b>القسم:</b> ${iEsc(program.cls)}</span>${program.group ? `<span><b>المجموعة:</b> ${iEsc(program.group)}</span>` : ''}${program.cycle ? `<span><b>السلك:</b> ${iEsc(program.cycle)}</span>` : ''}`
     + `<span><b>التاريخ:</b> ${iEsc(fmtDate(s.date)) || '..../..../........'}</span><span><b>التوقيت:</b> ${iEsc(fmtTime(s).replace(/[()]/g, '')) || '..........'}</span>`
     + `${s.title ? `<span><b>العنوان:</b> ${iEsc(s.title)}</span>` : ''}</div>`
     + `<table><thead><tr><th>#</th><th>الاسم الكامل</th><th>رقم مسار</th><th>حاضر(ة)</th><th>غائب(ة)</th><th>ملاحظات</th></tr></thead><tbody>${rows || '<tr><td colspan="6">لا يوجد تلاميذ</td></tr>'}</tbody></table>`
@@ -189,7 +200,7 @@ export function attendanceSheetHtml({ program, index, students, header, blank = 
 
 // برمجة الورشات: جدول الأقسام بأعمدة الورشات الأربع
 export function scheduleHtml({ list, header }) {
-  const rows = sortList(list).map((p) => `<tr><td class="l"><b>${iEsc(p.cls)}</b>${p.level ? `<br>${iEsc(p.level)}` : ''}</td><td>${iEsc(p.cycle)}</td>`
+  const rows = sortList(list).map((p) => `<tr><td class="l"><b>${iEsc(p.cls)}</b>${p.group ? `<br>${iEsc(p.group)}` : ''}${p.level ? `<br>${iEsc(p.level)}` : ''}</td><td>${iEsc(p.cycle)}</td>`
     + p.sessions.map((s) => `<td>${s.date ? `${iEsc(fmtDate(s.date))}<br>${iEsc(fmtTime(s))}${s.title ? `<br>${iEsc(s.title)}` : ''}${s.done ? '<br>✔ منجزة' : ''}` : '—'}</td>`).join('') + '</tr>').join('');
   const body = headerHtml(header)
     + '<h1>برمجة ورشات المهارات النفسية والاجتماعية</h1>'
