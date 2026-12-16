@@ -559,21 +559,11 @@ function BehaviorBody() {
 }
 
 // المرحلة 18: رصد السلوك — يُرسم داخل #mountBehavior في صفحة toolBehavior القديمة (شريط العودة بقي في body.html)
-// «سجل السلوكات» (الافتراضي): استمارة + جدول + طباعة؛ وتبقى ملفات الرصد الأسبوعي القديمة في تبويب ثانٍ حتى لا تضيع بياناتها.
-// المكوّنان يبقيان مركَّبين ويُخفى غير المحدد (كي لا تضيع مسودة الاستمارة عند التبديل).
+// «سجل السلوكات»: استمارة + جدول + إجراءات مقترحة + طباعة. أُزيل تبويب «ملفات الرصد الأسبوعي» بطلب المستخدم
+// (بياناته القديمة المخزَّنة في behaviorFiles لم تُحذف من Firebase؛ فقط لم تعد تُعرض).
 function BehaviorTabs() {
   const active = useCurrentPortal() === 'behavior';
-  const [tab, setTab] = useState(0);
-  return (
-    <>
-      <div className="pg-tabs">
-        <button type="button" className={tab === 0 ? 'on' : ''} onClick={() => setTab(0)}>📒 سجل السلوكات</button>
-        <button type="button" className={tab === 1 ? 'on' : ''} onClick={() => setTab(1)}>🗂️ ملفات الرصد الأسبوعي</button>
-      </div>
-      <GateTable gate={BEHAVIOR_GATE} active={active} hidden={tab !== 0} />
-      <div style={tab !== 1 ? { display: 'none' } : undefined}><BehaviorBody /></div>
-    </>
-  );
+  return <GateTable gate={BEHAVIOR_GATE} active={active} />;
 }
 
 export default function BehaviorPortal({ mount }) {
