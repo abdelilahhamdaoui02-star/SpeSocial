@@ -63,7 +63,7 @@ const exportXlsx = (rows, sheet, file) => {
   } catch (e) { showToast(MSG.EXPORT_FAIL, 'error'); }
 };
 
-function StudentsModal({ program, students, onSave, onClose }) {
+function StudentsModal({ program, students, header, onSave, onPreview, onClose }) {
   const [p, setP] = useState(() => clone(program));
   const list = useMemo(() => rosterOf(p, students), [students, p]);
   const toggle = (k, name) => setP((cur) => ({ ...cur, sessions: cur.sessions.map((s, i) => (i === k ? toggleAbsent(s, name) : s)) }));
@@ -100,7 +100,13 @@ function StudentsModal({ program, students, onSave, onClose }) {
         <div className="psw-bar psw-noprint" style={{ marginTop: 12 }}>
           <button type="button" className="psw-btn pri" onClick={() => { onSave(normalize(p)); onClose(); }}>💾 حفظ الحضور</button>
           <button type="button" className="psw-btn" onClick={() => exportXlsx(studentRows(p, list), 'التلاميذ', 'تلاميذ-' + p.cls)} disabled={!list.length}>⬇ تصدير Excel</button>
-          <button type="button" className="psw-btn" onClick={() => window.print()}>🖨 طباعة</button>
+          {/* طباعة لائحة الغياب فقط، ورشة بورشة (تعتمد الغياب المعلَّم في النافذة الآن حتى قبل الحفظ) */}
+          {p.sessions.map((s, k) => (
+            <button key={k} type="button" className="psw-btn" disabled={!list.length}
+              onClick={() => onPreview(attendanceSheetHtml({ program: p, index: k, students: list, header }), 'غياب-' + p.cls + '-ورشة-' + (k + 1))}>
+              🖨 غياب الورشة {k + 1}
+            </button>
+          ))}
           <button type="button" className="psw-btn" onClick={onClose}>إغلاق</button>
         </div>
       </div>
@@ -392,8 +398,8 @@ function PsworkBody() {
         ) : <div className="psw-empty">{list.length ? MSG.NO_RESULTS : MSG.EMPTY}</div>}
       </div>
 
+      {modal && <StudentsModal program={modal} students={students} header={header()} onSave={saveAttendance} onPreview={(html, name) => setPreview({ html, name })} onClose={() => setModal(null)} />}
       {preview && <PreviewDialog html={preview.html} name={preview.name} onClose={() => setPreview(null)} />}
-      {modal && <StudentsModal program={modal} students={students} onSave={saveAttendance} onClose={() => setModal(null)} />}
     </div>
   );
 }
