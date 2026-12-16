@@ -10,7 +10,7 @@ import { downloadWord } from './pswPrint.js';
 import { classOptions } from '../settings/studentsLogic.js';
 import { showToast } from '../ui/toast.js';
 import {
-  PSW_KEY, CYCLES, MSG, SESSIONS_COUNT, blankProgram, clone, normalize, normalizeAll, canSave, isDuplicate, upsert, guessCycle,
+  PSW_KEY, CYCLES, MSG, SESSIONS_COUNT, blankProgram, clone, normalize, normalizeAll, canSave, isDuplicate, upsert, guessCycle, GROUPS, labelOf, takenByOthers,
   fmtDate, fmtTime, studentsOfClass, attendanceOf, toggleAbsent, summary, filterList, sortList, exportRows, studentRows,
   attendanceSheetHtml, scheduleHtml, MAX_MEMBERS, rosterOf, toggleMember,
 } from './pswLogic.js';
@@ -71,7 +71,7 @@ function StudentsModal({ program, students, header, onSave, onPreview, onClose }
   return (
     <div className="psw-ov" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="psw-box psw" role="dialog" aria-label="لائحة التلاميذ">
-        <h3>👥 لائحة تلاميذ القسم {p.cls} ({list.length})</h3>
+        <h3>👥 لائحة تلاميذ القسم {labelOf(p)} ({list.length})</h3>
         <p style={{ margin: '0 0 10px', fontSize: '.82rem', color: 'var(--text-muted,#6b7280)' }}>علّم على الغائبين في كل ورشة؛ يُحسب الحضور تلقائياً.</p>
         {list.length ? (
           <div className="psw-wrap">
@@ -99,11 +99,11 @@ function StudentsModal({ program, students, header, onSave, onPreview, onClose }
         ) : <div className="psw-empty">{MSG.NO_STUDENTS}</div>}
         <div className="psw-bar psw-noprint" style={{ marginTop: 12 }}>
           <button type="button" className="psw-btn pri" onClick={() => { onSave(normalize(p)); onClose(); }}>💾 حفظ الحضور</button>
-          <button type="button" className="psw-btn" onClick={() => exportXlsx(studentRows(p, list), 'التلاميذ', 'تلاميذ-' + p.cls)} disabled={!list.length}>⬇ تصدير Excel</button>
+          <button type="button" className="psw-btn" onClick={() => exportXlsx(studentRows(p, list), 'التلاميذ', 'تلاميذ-' + labelOf(p))} disabled={!list.length}>⬇ تصدير Excel</button>
           {/* طباعة لائحة الغياب فقط، ورشة بورشة (تعتمد الغياب المعلَّم في النافذة الآن حتى قبل الحفظ) */}
           {p.sessions.map((s, k) => (
             <button key={k} type="button" className="psw-btn" disabled={!list.length}
-              onClick={() => onPreview(attendanceSheetHtml({ program: p, index: k, students: list, header }), 'غياب-' + p.cls + '-ورشة-' + (k + 1))}>
+              onClick={() => onPreview(attendanceSheetHtml({ program: p, index: k, students: list, header }), 'غياب-' + labelOf(p) + '-ورشة-' + (k + 1))}>
               🖨 غياب الورشة {k + 1}
             </button>
           ))}
@@ -163,7 +163,7 @@ function AbsenceCard({ list, students, header, onSave, onPreview }) {
   const printSheet = (blank) => {
     if (!program) return;
     const p = { ...program, sessions: program.sessions.map((s, i) => (i === idx ? { ...s, absent } : s)) };
-    onPreview(attendanceSheetHtml({ program: p, index: idx, students: roster, header, blank }), (blank ? 'ورقة-غياب-فارغة-' : 'ورقة-غياب-') + program.cls + '-ورشة-' + (idx + 1));
+    onPreview(attendanceSheetHtml({ program: p, index: idx, students: roster, header, blank }), (blank ? 'ورقة-غياب-فارغة-' : 'ورقة-غياب-') + labelOf(program) + '-ورشة-' + (idx + 1));
   };
 
   return (
@@ -173,7 +173,7 @@ function AbsenceCard({ list, students, header, onSave, onPreview }) {
         <div><label>القسم</label>
           <select value={id} onChange={(e) => setId(e.target.value)}>
             <option value="">— اختر قسماً مبرمجاً —</option>
-            {sortList(list).map((p) => <option key={p.id} value={p.id}>{p.cls}</option>)}
+            {sortList(list).map((p) => <option key={p.id} value={p.id}>{labelOf(p)}</option>)}
           </select>
         </div>
         <div><label>الورشة</label>
@@ -248,11 +248,13 @@ function PsworkBody() {
   const pickClass = (c) => setForm((f) => ({ ...f, cls: c, cycle: f.cycle || guessCycle(c), members: c === f.cls ? f.members : [] }));
   const pickClassOpen = (c) => { pickClass(c); if (c !== (form && form.cls)) setMemOpen(true); };
   const classList = useMemo(() => (form ? studentsOfClass(students, form.cls) : []), [students, form && form.cls]); // eslint-disable-line react-hooks/exhaustive-deps
+  const taken = useMemo(() => (form ? takenByOthers(list, form) : new Map()), [list, form]);
   const pickMember = (name) => { const r = toggleMember(form.members, name); if (r.blocked) { showToast(MSG.MAX_REACHED, 'error'); return; } setField('members', r.members); };
 
   const save = () => {
     if (!canSave(form)) { setMsg(MSG.CLASS_FIRST); return; }
     if (isDuplicate(list, form)) { setMsg(MSG.DUP); return; }
+    if (form.group && !form.members.length) { setMsg(MSG.GROUP_MEMBERS); return; }
     setItems(upsert(list, form));
     setForm(null); setMsg(MSG.SAVED);
     showToast(MSG.SAVED, 'success');
@@ -306,6 +308,11 @@ function PsworkBody() {
                 <option value="">— اختر —</option>{CYCLES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
+            <div><label>المجموعة</label>
+              <select value={form.group} onChange={(e) => setForm((f) => ({ ...f, group: e.target.value, members: [] }))} title="لتقسيم القسم إلى مجموعتين">
+                <option value="">— القسم كاملاً —</option>{GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
+              </select>
+            </div>
             <div><label>المستوى</label><input type="text" value={form.level} onChange={(e) => setField('level', e.target.value)} placeholder="مثال: الأولى إعدادي" /></div>
             <div><label>محور الورشات</label><input type="text" value={form.theme} onChange={(e) => setField('theme', e.target.value)} placeholder="مثال: مهارات التواصل" /></div>
           </div>
@@ -325,17 +332,18 @@ function PsworkBody() {
                 <>
                   <div className="psw-bar" style={{ marginBottom: 8 }}>
                     <button type="button" className="psw-btn ok sm" onClick={() => setMemOpen(false)}>✔ تم التحديد</button>
-                    <button type="button" className="psw-btn sm" onClick={() => setForm((f) => ({ ...f, members: classList.slice(0, MAX_MEMBERS).map((s) => s.name) }))}>تحديد أول {MAX_MEMBERS}</button>
+                    <button type="button" className="psw-btn sm" onClick={() => setForm((f) => ({ ...f, members: classList.filter((s) => !taken.has(s.name)).slice(0, MAX_MEMBERS).map((s) => s.name) }))}>تحديد أول {MAX_MEMBERS}</button>
                     <button type="button" className="psw-btn sm" onClick={() => setField('members', [])}>↺ مسح التحديد</button>
                   </div>
                   <div className="psw-members">
                     {classList.map((st, i) => {
                       const on = form.members.includes(st.name);
-                      const full = !on && form.members.length >= MAX_MEMBERS;
+                      const other = taken.get(st.name);               // محجوز لمجموعة أخرى من القسم
+                      const full = (!on && form.members.length >= MAX_MEMBERS) || (!on && !!other);
                       return (
                         <label key={st.name + i} className={'psw-mem' + (on ? ' on' : '') + (full ? ' off' : '')}>
-                          <input type="checkbox" style={{ width: 'auto' }} checked={on} onChange={() => pickMember(st.name)} />
-                          <span>{i + 1}. {st.name}</span>
+                          <input type="checkbox" style={{ width: 'auto' }} checked={on} disabled={!on && !!other} onChange={() => pickMember(st.name)} />
+                          <span>{i + 1}. {st.name}{other && !on ? <em style={{ fontSize: '.72rem', color: '#7c3aed' }}> ({other})</em> : null}</span>
                         </label>
                       );
                     })}
@@ -376,7 +384,7 @@ function PsworkBody() {
             <tbody>
               {shown.map((p) => (
                 <tr key={p.id}>
-                  <td><b>{p.cls}</b>{p.members.length > 0 && <span className="psw-h">👥 {p.members.length} تلميذ(ة) مشارك(ة)</span>}{p.level && <span className="psw-h">{p.level}</span>}{p.theme && <span className="psw-h">{p.theme}</span>}</td>
+                  <td><b>{p.cls}</b>{p.group && <span className="psw-done" style={{ background: '#7c3aed', marginInlineStart: 6 }}>{p.group}</span>}{p.members.length > 0 && <span className="psw-h">👥 {p.members.length} تلميذ(ة) مشارك(ة)</span>}{p.level && <span className="psw-h">{p.level}</span>}{p.theme && <span className="psw-h">{p.theme}</span>}</td>
                   <td>{p.cycle}</td>
                   {p.sessions.map((s, i) => (
                     <td key={i}>
