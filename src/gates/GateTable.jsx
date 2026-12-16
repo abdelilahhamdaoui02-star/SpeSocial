@@ -4,7 +4,7 @@ import { getState } from '../store/legacyStore.js';
 import {
   tableModel, filterRows, defaultValues, editValues, readDraft, validateDraft, saveRows, findRow, removeRow, parseImport, NO_RECORDS_TEXT,
 } from './gateLogic.js';
-import { columnsOf, appendAction } from './gateLogic.js';
+import { columnsOf, appendAction, sortRows } from './gateLogic.js';
 import { openReport } from './printModal.js';
 import { acSetup } from '../autocomplete/studentAutocomplete.js';
 import { MonthFilter, useMonthFilter, byMonth } from '../print/MonthFilter.jsx';
@@ -26,7 +26,7 @@ export default function GateTable({ gate, active, hidden = false }) {
   const [cls, setCls] = useState('');
   const classes = useMemo(() => (gate.classField ? [...new Set(rows.map((r) => String(r[gate.classField] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar', { numeric: true })) : []), [gate, rows]);
   const byClass = (all) => (gate.classField && cls ? all.filter((r) => String(r[gate.classField] || '').trim() === cls) : all);
-  const monthRows = (all) => byClass(byMonthMode ? byMonth(all, month, 'date') : all);
+  const monthRows = (all) => sortRows(gate, byClass(byMonthMode ? byMonth(all, month, 'date') : all));
   const refs = useRef({});
   const rootRef = useRef(null);
   const fileRef = useRef(null);
