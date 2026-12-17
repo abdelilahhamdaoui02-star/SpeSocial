@@ -1,3 +1,4 @@
+import { withPrintFont } from '../print/printFont.js';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useCollection } from '../store/hooks.js';
@@ -210,7 +211,7 @@ function TrackingTableModal() {
     const html = buildTrackingPrintHtml({ rows: printRows, monthFilter: month, logoHtml: printLogoImg(logo(), 90) });
     const w = window.open('', '_blank');
     if (!w) { showToast('⚠️ تعذّر فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة', 'warning'); return; }
-    w.document.write(html); w.document.close(); w.focus();
+    w.document.write(withPrintFont(html)); w.document.close(); w.focus();
     setTimeout(() => w.print(), 600);
   };
 
