@@ -172,11 +172,11 @@ th{background:#e0e7ff}td.l{text-align:right}
 .sg{display:flex;justify-content:space-between;margin-top:36px;font-size:13px}
 `;
 
-function headerHtml(h) {
+export function headerHtml(h) {
   const hh = h || {};
   return `<div class="hd">${hh.logo ? `<img src="${iEsc(hh.logo)}" alt="">` : ''}<div class="tx">${[hh.ministry, hh.directorate, hh.institution].filter(Boolean).map((t) => `<span>${iEsc(t)}</span>`).join('')}</div></div>`;
 }
-const docHtml = (title, body) => `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${iEsc(title)}</title><style>${PRINT_CSS}</style></head><body>${body}</body></html>`;
+export const docHtml = (title, body) => `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${iEsc(title)}</title><style>${PRINT_CSS}</style></head><body>${body}</body></html>`;
 
 // ورقة الغياب لورشة واحدة. blank=true → ورقة فارغة للتعبئة اليدوية (دون إظهار الغياب المسجَّل)
 export function attendanceSheetHtml({ program, index, students, header, blank = false }) {
