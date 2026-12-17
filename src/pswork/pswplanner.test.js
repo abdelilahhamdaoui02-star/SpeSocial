@@ -99,3 +99,49 @@ test('2) تصدير البرمجة الزمنية للتلاميذ (صفوف + �
   const slips = P.slipsHtml({ programs: r.programs, students, header: {} });
   assert.equal((slips.match(/class="card"/g) || []).length, 58);
 });
+
+// ── الطباعة/PDF وWord: خط Amiri (عناوين 16 ومتن 14) وترويسة الوزارة ──
+import { docHtml, headerHtml } from '../src/pswork/pswLogic.js';
+import { toWordHtml, buildMhtml, safeName } from '../src/pswork/pswPrint.js';
+
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const hdr = { ministry: 'وزارة التربية الوطنية', directorate: 'المديرية الإقليمية', institution: 'إعدادية الأمل', logo: PNG };
+
+test('الطباعة: خط Amiri والعناوين 16pt والمتن 14pt وهامش كل صفحة', () => {
+  const h = docHtml('اختبار', headerHtml(hdr) + '<h1>عنوان</h1>');
+  assert.match(h, /family=Amiri/);
+  assert.match(h, /font-family:'Amiri'/);
+  assert.match(h, /body\{[^}]*font-size:14pt/);
+  assert.match(h, /h1\{[^}]*font-size:16pt/);
+  assert.match(h, /@page\{size:A4 portrait;margin:0\}/);
+  assert.match(h, /class="pgw"/);
+});
+
+test('Word: الترويسة تصعد أول المحتوى، بلا flex ولا غلاف طباعة، والشعار جزء مضمَّن', () => {
+  const w = toWordHtml(docHtml('اختبار', headerHtml(hdr) + '<h1>عنوان</h1><table><tr><td>1</td></tr></table>'), () => ({ w: 300, h: 100 }));
+  assert.ok(w.html.indexOf('class="hd"') < w.html.indexOf('<h1>'));
+  assert.ok(w.html.indexOf('class="WordSection1"') < w.html.indexOf('class="hd"'));
+  assert.doesNotMatch(w.html, /display:flex|class="pgw"|margin:0\}|data:image/);
+  assert.match(w.html, /@page WordSection1\{size:21cm 29\.7cm;margin:1\.5cm/);
+  assert.match(w.html, /mso-bidi-font-family:Amiri/);
+  assert.match(w.html, /font-size:16pt/); assert.match(w.html, /font-size:14pt/);
+  assert.match(w.html, /<table dir="rtl"/);
+  assert.equal(w.parts.length, 1);
+  assert.match(w.html, /<img src="image1\.png" width="150" height="50"/);
+  const m = buildMhtml(w);
+  assert.match(m, /multipart\/related/); assert.match(m, /Content-Location: file:\/\/\/C:\/psw\/image1\.png/); assert.ok(m.includes(w.parts[0].base64.slice(0, 40)));
+});
+
+test('Word: ورقة البرمجة أفقية، وبلا شعار يبقى HTML عادياً', () => {
+  const w = toWordHtml(P.timetableHtml({ programs: [], students, header: { ministry: 'م' } }));
+  assert.equal(w.parts.length, 0);
+  const land = toWordHtml(docHtml('x', '<p>a</p>').replace('@page{size:A4 portrait', '@page{size:A4 landscape'));
+  assert.match(land.html, /size:29\.7cm 21cm;mso-page-orientation:landscape/);
+  assert.equal(safeName('a/b:c'), 'a-b-c');
+});
+
+test('جدول المجموعات: ترويسة الوزارة في أعلى كل صفحة مجموعة', () => {
+  const r = P.planPrograms({ ...base }, students, []);
+  const html = P.timetableHtml({ programs: r.programs, students, header: { ministry: 'م' } });
+  assert.equal((html.match(/class="hd"/g) || []).length, r.programs.length);
+});
