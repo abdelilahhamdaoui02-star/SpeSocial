@@ -100,19 +100,18 @@ test('2) تصدير البرمجة الزمنية للتلاميذ (صفوف + �
   assert.equal((slips.match(/class="card"/g) || []).length, 58);
 });
 
-// ── الطباعة/PDF وWord: خط Amiri (عناوين 16 ومتن 14) وترويسة الوزارة ──
+// ── الطباعة/PDF وWord: خط Simplified Arabic (عناوين 14 ومتن 12) وترويسة الوزارة ──
 import { docHtml, headerHtml } from '../src/pswork/pswLogic.js';
 import { toWordHtml, buildMhtml, safeName } from '../src/pswork/pswPrint.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const hdr = { ministry: 'وزارة التربية الوطنية', directorate: 'المديرية الإقليمية', institution: 'إعدادية الأمل', logo: PNG };
 
-test('الطباعة: خط Amiri والعناوين 16pt والمتن 14pt وهامش كل صفحة', () => {
+test('الطباعة: خط Simplified Arabic والعناوين 14pt والمتن 12pt وهامش كل صفحة', () => {
   const h = docHtml('اختبار', headerHtml(hdr) + '<h1>عنوان</h1>');
-  assert.match(h, /family=Amiri/);
-  assert.match(h, /font-family:'Amiri'/);
-  assert.match(h, /body\{[^}]*font-size:14pt/);
-  assert.match(h, /h1\{[^}]*font-size:16pt/);
+  assert.match(h, /font-family:'Simplified Arabic'/);
+  assert.match(h, /body\{[^}]*font-size:12pt/);
+  assert.match(h, /h1\{[^}]*font-size:14pt/);
   assert.match(h, /@page\{size:A4 portrait;margin:0\}/);
   assert.match(h, /class="pgw"/);
 });
@@ -123,8 +122,8 @@ test('Word: الترويسة تصعد أول المحتوى، بلا flex ولا
   assert.ok(w.html.indexOf('class="WordSection1"') < w.html.indexOf('class="hd"'));
   assert.doesNotMatch(w.html, /display:flex|class="pgw"|margin:0\}|data:image/);
   assert.match(w.html, /@page WordSection1\{size:21cm 29\.7cm;margin:1\.5cm/);
-  assert.match(w.html, /mso-bidi-font-family:Amiri/);
-  assert.match(w.html, /font-size:16pt/); assert.match(w.html, /font-size:14pt/);
+  assert.match(w.html, /mso-bidi-font-family:'Simplified Arabic'/);
+  assert.match(w.html, /font-size:14pt/); assert.match(w.html, /font-size:12pt/);
   assert.match(w.html, /<table dir="rtl"/);
   assert.equal(w.parts.length, 1);
   assert.match(w.html, /<img src="image1\.png" width="150" height="50"/);
