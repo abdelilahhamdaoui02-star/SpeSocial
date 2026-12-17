@@ -14,7 +14,7 @@ installFirebase();
 // نستمع لأحداث البيانات القديمة قبل أي دخول
 installStore();
  installPwa();
-// خط الطباعة الموحّد (Amiri 16/14)
+// خط الطباعة الموحّد (Simplified Arabic 14/12)
 installPrintFont();
 
 createRoot(document.getElementById('root')).render(<App />);
