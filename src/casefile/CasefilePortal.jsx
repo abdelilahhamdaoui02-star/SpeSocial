@@ -1,3 +1,4 @@
+import { withPrintFont } from '../print/printFont.js';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppState } from '../store/hooks.js';
@@ -16,7 +17,7 @@ function printCaseFile(model) {
   });
   const w = window.open('', '_blank');
   if (!w) { alert('⚠️ المتصفح منع النافذة المنبثقة. اسمح بالنوافذ المنبثقة لهذه الصفحة ثم أعد المحاولة.'); return; }
-  w.document.open(); w.document.write(html); w.document.close();
+  w.document.open(); w.document.write(withPrintFont(html)); w.document.close();
   setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* كالقديم */ } }, 700);
 }
 
