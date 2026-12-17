@@ -6,6 +6,7 @@
 //  report-summary-block, info-table-report, proc-table-report, wk-table-report,
 //  pd-table-report, pd-line, proc-report-item, st-chart-img, ws-photo-row, sig-block.
 // ══════════════════════════════════════════════════════════
+import { withPrintFont } from '../print/printFont.js';
 import { loadExternalLibs } from '../libs/externalLibs.js';
 
 export async function exportToWord(contentId, fileName) {
@@ -27,7 +28,7 @@ function exportToWordFallback(container, fileName) {
   clone.querySelectorAll('script,button').forEach(function(e){ e.remove(); });
   const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + (fileName||'تقرير') + '</title>' +
     '<style>@page{size:A4;margin:18mm}body{font-family:Arial,sans-serif;direction:rtl;text-align:right;font-size:11pt}table{width:100%;border-collapse:collapse;margin-bottom:8pt}td,th{border:1.5px solid #000;padding:4pt 6pt;font-size:10pt}.info-lbl,th{background:#eef4fb;font-weight:bold}.report-section-title{font-weight:bold;font-size:12pt;margin:10pt 0 4pt}.nrh-title{font-size:16pt;font-weight:bold;text-align:center}.nrh-dir,.nrh-school{text-align:center}.signatures{margin-top:30pt}.sig-block{display:inline-block;width:45%;text-align:center}.sig-line{border-top:1px solid #000;margin:30pt 20pt 4pt}</style></head><body dir="rtl">' + clone.innerHTML + '</body></html>';
-  const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+  const blob = new Blob(['\ufeff', withPrintFont(html)], { type: 'application/msword;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = (fileName || 'تقرير') + '.doc';
@@ -42,7 +43,7 @@ async function exportToWordDocx(container, fileName) {
           AlignmentType, WidthType, BorderStyle, ShadingType,
           VerticalAlign, ImageRun, HeightRule } = docx;
 
-  const ARABIC_FONT = 'Arial';
+  const ARABIC_FONT = 'Amiri';
   const PAGE_W = 11906;
   const PAGE_H = 16838;
   const MARGIN  = 720;
@@ -59,7 +60,7 @@ async function exportToWordDocx(container, fileName) {
       children: [new TextRun({
         text: text.trim(),
         font: ARABIC_FONT,
-        size: opts.size || 22,
+        size: opts.size || 28,
         bold: opts.bold || false,
         color: opts.color || '000000',
         rightToLeft: true,
@@ -84,7 +85,7 @@ async function exportToWordDocx(container, fileName) {
       children: [new TextRun({
         text: '— ' + text.trim(),
         font: ARABIC_FONT,
-        size: 22,
+        size: 32,
         bold: true,
         color: '000000',
         rightToLeft: true,
@@ -112,7 +113,7 @@ async function exportToWordDocx(container, fileName) {
           children: [new TextRun({
             text: (txt || '—').trim(),
             font: ARABIC_FONT,
-            size: 18,
+            size: 28,
             bold: bold || false,
             color: '000000',
             rightToLeft: true,
@@ -134,7 +135,7 @@ async function exportToWordDocx(container, fileName) {
         alignment: AlignmentType.RIGHT,
         children: [new TextRun({
           text: clean || (keepEmpty ? '' : '—'),
-          font: ARABIC_FONT, size: 18, bold: !!bold,
+          font: ARABIC_FONT, size: 28, bold: !!bold,
           color: '000000',
           rightToLeft: true,
         })]
@@ -176,9 +177,9 @@ async function exportToWordDocx(container, fileName) {
   const dir    = container.querySelector('.nrh-dir');
   const school = container.querySelector('.nrh-school');
   const ttl    = container.querySelector('.nrh-title');
-  if (dir)    children.push(rtlPara(dir.textContent,    { size: 20, spaceBefore: 20, spaceAfter: 20 }));
-  if (school) children.push(rtlPara(school.textContent, { size: 22, spaceBefore: 20, spaceAfter: 20 }));
-  if (ttl)    children.push(rtlPara(ttl.textContent,    { size: 28, bold: true, spaceBefore: 60, spaceAfter: 60 }));
+  if (dir)    children.push(rtlPara(dir.textContent,    { size: 28, spaceBefore: 20, spaceAfter: 20 }));
+  if (school) children.push(rtlPara(school.textContent, { size: 28, spaceBefore: 20, spaceAfter: 20 }));
+  if (ttl)    children.push(rtlPara(ttl.textContent,    { size: 32, bold: true, spaceBefore: 60, spaceAfter: 60 }));
   children.push(divider());
 
   // أقسام التقرير
@@ -207,7 +208,7 @@ async function exportToWordDocx(container, fileName) {
 
     } else if (el.classList.contains('report-summary-block')) {
       el.textContent.trim().split('\n').filter(function(l){return l.trim();}).forEach(function(line) {
-        children.push(rtlPara(line, { size: 20, spaceBefore: 30, spaceAfter: 30 }));
+        children.push(rtlPara(line, { size: 28, spaceBefore: 30, spaceAfter: 30 }));
       });
       children.push(new Paragraph({ children: [new TextRun('')], spacing: { after: 60 } }));
 
@@ -294,7 +295,7 @@ async function exportToWordDocx(container, fileName) {
       const txt = el.tagName === 'TR'
         ? Array.from(el.children).map(function(c){ return c.textContent.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('  ')
         : el.textContent.replace(/\s+/g, ' ');
-      if (txt.trim()) children.push(rtlPara(txt, { size: 22, bold: el.getAttribute('data-bold') !== '0', spaceBefore: 30, spaceAfter: 30 }));
+      if (txt.trim()) children.push(rtlPara(txt, { size: 28, bold: el.getAttribute('data-bold') !== '0', spaceBefore: 30, spaceAfter: 30 }));
 
     } else if (el.classList.contains('pd-table-report')) {
       // جدول عام يحافظ على الخلايا الفارغة (توقيعات الأساتذة / التوقيعات والختم)
@@ -338,8 +339,8 @@ async function exportToWordDocx(container, fileName) {
     } else if (el.classList.contains('proc-report-item')) {
       const h4 = el.querySelector('h4');
       const p  = el.querySelector('p');
-      if (h4) children.push(rtlPara(h4.textContent, { size: 20, bold: true, spaceBefore: 80, spaceAfter: 20 }));
-      if (p)  children.push(rtlPara(p.textContent,  { size: 19, spaceBefore: 20, spaceAfter: 40 }));
+      if (h4) children.push(rtlPara(h4.textContent, { size: 28, bold: true, spaceBefore: 80, spaceAfter: 20 }));
+      if (p)  children.push(rtlPara(p.textContent,  { size: 28, spaceBefore: 20, spaceAfter: 40 }));
     }
   });
 
@@ -363,7 +364,7 @@ async function exportToWordDocx(container, fileName) {
           alignment: AlignmentType.CENTER,
           children: [new TextRun({
             text: sb.textContent.replace(/\s+/g,' ').trim(),
-            font: ARABIC_FONT, size: 18, bold: true, color: '000000', rightToLeft: true
+            font: ARABIC_FONT, size: 28, bold: true, color: '000000', rightToLeft: true
           })]
         })]
       });
@@ -382,7 +383,7 @@ async function exportToWordDocx(container, fileName) {
     children.push(new Paragraph({
       pageBreakBefore: true, bidirectional: true, alignment: AlignmentType.CENTER,
       spacing: { before: 0, after: 120 },
-      children: [new TextRun({ text: ptitle ? ptitle.textContent : 'صور النشاط', font: ARABIC_FONT, size: 24, bold: true, rightToLeft: true })]
+      children: [new TextRun({ text: ptitle ? ptitle.textContent : 'صور النشاط', font: ARABIC_FONT, size: 32, bold: true, rightToLeft: true })]
     }));
     const bd = { style: BorderStyle.SINGLE, size: 6, color: '555555' };
     wsPhotoRows.forEach(function (rowEl) {
@@ -425,7 +426,7 @@ async function exportToWordDocx(container, fileName) {
     styles: {
       default: {
         document: {
-          run: { font: ARABIC_FONT, size: 22, rightToLeft: true },
+          run: { font: ARABIC_FONT, size: 28, rightToLeft: true },
           paragraph: { bidirectional: true, alignment: AlignmentType.RIGHT }
         }
       }
