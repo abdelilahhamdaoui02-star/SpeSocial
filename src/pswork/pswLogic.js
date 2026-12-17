@@ -156,27 +156,40 @@ export function studentRows(p, students) {
 // ══════════════ الطباعة (HTML مستقل بلا DOM) ══════════════
 export const iEsc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// خط الطباعة: Amiri — العناوين 16pt والمتن 14pt. كتل /*P*/…/*/P*/ خاصة بالطباعة/PDF فقط (تُحذف عند تصدير Word لأن Word له هوامش صفحته الحقيقية).
+const FONT_LINK = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">';
 const PRINT_CSS = `
-@page{size:A4 portrait;margin:0}  /* هامش 0 يُخفي ترويسة/تذييل المتصفح (التاريخ، العنوان، الرابط، رقم الصفحة)؛ الهامش الفعلي عبر padding الجسم */
+/*P*/@page{size:A4 portrait;margin:0}  /* هامش 0 يُخفي ترويسة/تذييل المتصفح (التاريخ، العنوان، الرابط، رقم الصفحة)؛ الهامش العلوي والسفلي لكل صفحة عبر صفّي thead/tfoot الفارغين في .pgw */
+html,body{margin:0;padding:0}
+body{padding:0 14mm}
+.pgw{width:100%;border-collapse:collapse}
+.pgw>thead>tr>td,.pgw>tfoot>tr>td{border:0;padding:0;height:12mm}
+.pgw>tbody>tr>td.pgc{border:0;padding:0;text-align:right;vertical-align:top}
+tr{break-inside:avoid;page-break-inside:avoid}
+h1,h3,h4,.hd{break-after:avoid;page-break-after:avoid}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}/*/P*/
 *{box-sizing:border-box}
-body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;color:#111;margin:0;padding:12mm 14mm;font-size:13px}
-.hd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
-.hd img{max-height:78px;max-width:150px;object-fit:contain}.hd .tx{font-size:13px;line-height:1.7;font-weight:700}.hd .tx span{display:block}
-h1{text-align:center;font-size:18px;margin:8px 0;color:#1e3a8a}
-.meta{display:flex;flex-wrap:wrap;gap:6px 24px;margin-bottom:10px;font-size:13px}.meta b{color:#1e3a8a}
+body{font-family:'Amiri','Cairo','Traditional Arabic','Segoe UI',Tahoma,Arial,serif;direction:rtl;color:#111;font-size:14pt;line-height:1.55}
+.hd{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
+.hd .lg{margin:0 0 4px;text-align:center}.hd img{max-height:78px;max-width:150px}.hd .tx{margin:0;font-size:16pt;line-height:1.6;font-weight:700}
+h1{text-align:center;font-size:16pt;margin:8px 0;color:#1e3a8a}
+h3,h4{font-size:16pt}
+.meta{margin-bottom:10px;font-size:14pt}.meta span{display:inline-block;margin-left:22px}.meta b{color:#1e3a8a}
 table{width:100%;border-collapse:collapse}
-th,td{border:1px solid #444;padding:5px 6px;text-align:center}
-th{background:#e0e7ff}td.l{text-align:right}
+th,td{border:1px solid #444;padding:4px 6px;text-align:center;font-size:14pt}
+th{background:#e0e7ff;font-size:14pt;font-weight:700}td.l{text-align:right}
 .abs{background:#fee2e2;font-weight:700}
-.sum{margin-top:10px;font-size:13px}
-.sg{display:flex;justify-content:space-between;margin-top:36px;font-size:13px}
+.sum{margin-top:10px;font-size:14pt}
+table.sg{margin-top:36px;font-size:14pt}table.sg td{border:0;width:50%;font-size:14pt;font-weight:700}
 `;
 
 export function headerHtml(h) {
   const hh = h || {};
-  return `<div class="hd">${hh.logo ? `<img src="${iEsc(hh.logo)}" alt="">` : ''}<div class="tx">${[hh.ministry, hh.directorate, hh.institution].filter(Boolean).map((t) => `<span>${iEsc(t)}</span>`).join('')}</div></div>`;
+  const lines = [hh.ministry, hh.directorate, hh.institution].filter(Boolean).map(iEsc).join('<br>');
+  return `<div class="hd">${hh.logo ? `<p class="lg"><img src="${iEsc(hh.logo)}" alt=""></p>` : ''}<p class="tx">${lines}</p></div>`;
 }
-export const docHtml = (title, body) => `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${iEsc(title)}</title><style>${PRINT_CSS}</style></head><body>${body}</body></html>`;
+// يُلَفّ المحتوى بجدول خارجي (.pgw) لإعطاء هامش علوي/سفلي ثابت لكل صفحة مطبوعة؛ العلامتان psw:body تحدّدان المحتوى الحقيقي لتصدير Word.
+export const docHtml = (title, body) => `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${iEsc(title)}</title>${FONT_LINK}<style>${PRINT_CSS}</style></head><body><table class="pgw"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td class="pgc"><!--psw:body-->${body}<!--/psw:body--></td></tr></tbody></table></body></html>`;
 
 // ورقة الغياب لورشة واحدة. blank=true → ورقة فارغة للتعبئة اليدوية (دون إظهار الغياب المسجَّل)
 export function attendanceSheetHtml({ program, index, students, header, blank = false }) {
@@ -194,7 +207,7 @@ export function attendanceSheetHtml({ program, index, students, header, blank = 
     + `${s.title ? `<span><b>العنوان:</b> ${iEsc(s.title)}</span>` : ''}</div>`
     + `<table><thead><tr><th>#</th><th>الاسم الكامل</th><th>رقم مسار</th><th>حاضر(ة)</th><th>غائب(ة)</th><th>ملاحظات</th></tr></thead><tbody>${rows || '<tr><td colspan="6">لا يوجد تلاميذ</td></tr>'}</tbody></table>`
     + (blank ? '' : `<div class="sum"><b>عدد التلاميذ:</b> ${att.total} &nbsp; <b>الحاضرون:</b> ${att.present} &nbsp; <b>الغائبون:</b> ${att.absent}</div>`)
-    + `<div class="sg"><span>توقيع المختص الاجتماعي</span><span>توقيع الإدارة</span></div>`;
+    + `<table class="sg"><tr><td>توقيع المختص الاجتماعي</td><td>توقيع الإدارة</td></tr></table>`;
   return docHtml('ورقة الغياب', body);
 }
 
@@ -205,6 +218,6 @@ export function scheduleHtml({ list, header }) {
   const body = headerHtml(header)
     + '<h1>برمجة ورشات المهارات النفسية والاجتماعية</h1>'
     + `<table><thead><tr><th>القسم</th><th>السلك</th>${[1, 2, 3, 4].map((n) => `<th>الورشة ${n}</th>`).join('')}</tr></thead><tbody>${rows || '<tr><td colspan="6">لا توجد برمجة</td></tr>'}</tbody></table>`
-    + '<div class="sg"><span>توقيع المختص الاجتماعي</span><span>توقيع الإدارة</span></div>';
+    + '<table class="sg"><tr><td>توقيع المختص الاجتماعي</td><td>توقيع الإدارة</td></tr></table>';
   return docHtml('برمجة الورشات', body).replace('@page{size:A4 portrait', '@page{size:A4 landscape');
 }
