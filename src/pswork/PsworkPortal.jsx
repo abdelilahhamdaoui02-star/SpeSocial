@@ -131,7 +131,7 @@ function PreviewDialog({ html, name, onClose }) {
           <button type="button" className="psw-btn ok" onClick={() => downloadWord(html, name)}>📝 تحميل Word</button>
           <button type="button" className="psw-btn" onClick={onClose}>إغلاق</button>
         </div>
-        <div style={{ marginTop: 6, fontSize: '.76rem', color: 'var(--text-muted,#6b7280)' }}>الطباعة وPDF بخط Amiri (العناوين 16 والمتن 14) على ورق A4. لحفظ PDF اختر الوجهة «حفظ كـ PDF» في نافذة الطباعة. ملف Word يتطلب تثبيت خط Amiri على الجهاز ليظهر به.</div>
+        <div style={{ marginTop: 6, fontSize: '.76rem', color: 'var(--text-muted,#6b7280)' }}>الطباعة وPDF بخط Simplified Arabic (العناوين 14 والمتن 12) على ورق A4. لحفظ PDF اختر الوجهة «حفظ كـ PDF» في نافذة الطباعة. ملف Word يستعمل خط Simplified Arabic الموجود مع Windows/Office.</div>
       </div>
     </div>
   );
