@@ -156,8 +156,8 @@ export function studentRows(p, students) {
 // ══════════════ الطباعة (HTML مستقل بلا DOM) ══════════════
 export const iEsc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// خط الطباعة: Amiri — العناوين 16pt والمتن 14pt. كتل /*P*/…/*/P*/ خاصة بالطباعة/PDF فقط (تُحذف عند تصدير Word لأن Word له هوامش صفحته الحقيقية).
-const FONT_LINK = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">';
+// خط الطباعة: Simplified Arabic — العناوين 14pt والمتن 12pt. كتل /*P*/…/*/P*/ خاصة بالطباعة/PDF فقط (تُحذف عند تصدير Word لأن Word له هوامش صفحته الحقيقية).
+const FONT_LINK = ''; // Simplified Arabic خط نظام: لا حاجة لتحميله
 const PRINT_CSS = `
 /*P*/@page{size:A4 portrait;margin:0}  /* هامش 0 يُخفي ترويسة/تذييل المتصفح (التاريخ، العنوان، الرابط، رقم الصفحة)؛ الهامش العلوي والسفلي لكل صفحة عبر صفّي thead/tfoot الفارغين في .pgw */
 html,body{margin:0;padding:0}
@@ -169,18 +169,18 @@ tr{break-inside:avoid;page-break-inside:avoid}
 h1,h3,h4,.hd{break-after:avoid;page-break-after:avoid}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}/*/P*/
 *{box-sizing:border-box}
-body{font-family:'Amiri','Cairo','Traditional Arabic','Segoe UI',Tahoma,Arial,serif;direction:rtl;color:#111;font-size:14pt;line-height:1.55}
+body{font-family:'Simplified Arabic','Traditional Arabic','Arial',sans-serif;direction:rtl;color:#111;font-size:12pt;line-height:1.55}
 .hd{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
-.hd .lg{margin:0 0 4px;text-align:center}.hd img{max-height:78px;max-width:150px}.hd .tx{margin:0;font-size:16pt;line-height:1.6;font-weight:700}
-h1{text-align:center;font-size:16pt;margin:8px 0;color:#1e3a8a}
-h3,h4{font-size:16pt}
-.meta{margin-bottom:10px;font-size:14pt}.meta span{display:inline-block;margin-left:22px}.meta b{color:#1e3a8a}
+.hd .lg{margin:0 0 4px;text-align:center}.hd img{max-height:78px;max-width:150px}.hd .tx{margin:0;font-size:14pt;line-height:1.6;font-weight:700}
+h1{text-align:center;font-size:14pt;margin:8px 0;color:#1e3a8a}
+h3,h4{font-size:14pt}
+.meta{margin-bottom:10px;font-size:12pt}.meta span{display:inline-block;margin-left:22px}.meta b{color:#1e3a8a}
 table{width:100%;border-collapse:collapse}
-th,td{border:1px solid #444;padding:4px 6px;text-align:center;font-size:14pt}
-th{background:#e0e7ff;font-size:14pt;font-weight:700}td.l{text-align:right}
+th,td{border:1px solid #444;padding:4px 6px;text-align:center;font-size:12pt}
+th{background:#e0e7ff;font-size:12pt;font-weight:700}td.l{text-align:right}
 .abs{background:#fee2e2;font-weight:700}
-.sum{margin-top:10px;font-size:14pt}
-table.sg{margin-top:36px;font-size:14pt}table.sg td{border:0;width:50%;font-size:14pt;font-weight:700}
+.sum{margin-top:10px;font-size:12pt}
+table.sg{margin-top:36px;font-size:12pt}table.sg td{border:0;width:50%;font-size:12pt;font-weight:700}
 `;
 
 export function headerHtml(h) {
