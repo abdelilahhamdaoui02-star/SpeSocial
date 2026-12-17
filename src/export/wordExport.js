@@ -47,7 +47,7 @@ async function exportToWordDocx(container, fileName) {
   const PAGE_W = 11906;
   const PAGE_H = 16838;
   const MARGIN  = 720;
-  const LAND = container.getAttribute('data-landscape') === '1';
+  const LAND = container.getAttribute('data-landscape') === '1' || !!container.querySelector('[data-landscape="1"]');
   const CONTENT_W = (LAND ? PAGE_H : PAGE_W) - MARGIN * 2;
 
   function rtlPara(text, opts) {
