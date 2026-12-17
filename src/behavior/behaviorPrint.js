@@ -1,5 +1,6 @@
 // طباعة تقرير رصد السلوك (A4 أفقي) وتصديره إلى Word — منقولتان من bmPrint وbmWord القديمتين في script-18.js.
 // نص CSS أدناه منقول حرفياً من bmPrint.
+import { withPrintFont } from '../print/printFont.js';
 import { callExportToWord } from '../export/wordExport.js';
 
 export const PRINT_CSS = `@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
@@ -28,7 +29,7 @@ export function printBehaviorReport(body) {
   fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
   document.body.appendChild(fr);
   const d = fr.contentWindow.document;
-  d.open(); d.write(buildPrintDocument(body)); d.close();
+  d.open(); d.write(withPrintFont(buildPrintDocument(body))); d.close();
   let printed = false;
   const go = () => {
     if (printed) return; printed = true;
