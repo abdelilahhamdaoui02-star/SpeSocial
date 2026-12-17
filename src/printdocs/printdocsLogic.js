@@ -316,7 +316,7 @@ function teachersBlock(teachers) {
   const cell = 'border:1px solid #cbd5e1;padding:4px 10px;';
   const rows = names.map((nm, i) => '<tr style="height:30px;" data-h="28"><td data-w="8" style="' + cell + 'width:8%;text-align:center;">' + (i + 1) + '</td><td data-w="52" style="' + cell + '">' + E(nm) + '</td><td data-w="40" style="border:1px solid #cbd5e1;width:40%;"></td></tr>').join('');
   return '<div class="report-section-title">توقيعات الأساتذة</div>'
-    + '<table class="pd-table-report" style="width:100%;border-collapse:collapse;font-size:0.82rem;font-family:\'Cairo\',sans-serif;margin-bottom:10px;page-break-inside:avoid;">'
+    + '<table class="pd-table-report" style="width:100%;border-collapse:collapse;font-size:0.82rem;font-family:\'Cairo\',sans-serif;margin-bottom:10px;">'
     + '<thead><tr style="background:#1a3a5c;color:white;-webkit-print-color-adjust:exact;print-color-adjust:exact;">'
     + '<th data-w="8" style="padding:6px 10px;border:1px solid #0f2a4a;width:8%;">#</th>'
     + '<th data-w="52" style="padding:6px 10px;border:1px solid #0f2a4a;">اسم الأستاذ(ة)</th>'
