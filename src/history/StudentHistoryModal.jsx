@@ -1,3 +1,4 @@
+import { withPrintFont } from '../print/printFont.js';
 import { useMemo, useSyncExternalStore } from 'react';
 import { HISTORY_TYPES, clip100, historyEntries, priorityBadge } from './historyLogic.js';
 import { buildHistoryPrintHtml } from './historyPrint.js';
@@ -95,7 +96,7 @@ export default function StudentHistoryModal() {
     const html = buildHistoryPrintHtml({ type, entries, name, logo: logo() });
     const w = window.open('', '_blank', 'width=950,height=680');
     if (!w) { showToast('⚠️ تعذّر فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة', 'warning'); return; }
-    w.document.write(html); w.document.close(); w.focus();
+    w.document.write(withPrintFont(html)); w.document.close(); w.focus();
     setTimeout(() => w.print(), 700);
   };
 
