@@ -2,14 +2,14 @@
 import { esc } from './historyLogic.js';
 
 const STYLE = `
-      @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;800&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap');
       *{box-sizing:border-box;margin:0;padding:0;}
       body{font-family:'Cairo',sans-serif;padding:26px 30px;color:#1e293b;direction:rtl;background:white;}
       .report-header{text-align:center;padding-bottom:8px;border-bottom:2px solid black;margin-bottom:14px;}
       .logo-wrap{width:100%;margin-bottom:5px;line-height:0;}
-      .nrh-dir{font-family:'Amiri',serif;font-size:0.78rem;font-weight:700;color:black;margin-bottom:2px;}
-      .nrh-school{font-family:'Amiri',serif;font-size:0.85rem;font-weight:700;color:black;margin-bottom:4px;}
-      .nrh-title{font-family:'Amiri',serif;font-size:1.25rem;font-weight:900;color:black;border-top:1px solid #bbb;padding-top:6px;margin-top:5px;}
+      .nrh-dir{font-family:'Simplified Arabic',Arial,sans-serif;font-size:0.78rem;font-weight:700;color:black;margin-bottom:2px;}
+      .nrh-school{font-family:'Simplified Arabic',Arial,sans-serif;font-size:0.85rem;font-weight:700;color:black;margin-bottom:4px;}
+      .nrh-title{font-family:'Simplified Arabic',Arial,sans-serif;font-size:1.25rem;font-weight:900;color:black;border-top:1px solid #bbb;padding-top:6px;margin-top:5px;}
       .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:0.80rem;color:#475569;border-bottom:1px solid #e2e8f0;padding-bottom:10px;}
       .meta span strong{color:#1e293b;}
       table{width:100%;border-collapse:collapse;font-size:0.77rem;font-family:'Cairo',sans-serif;}
