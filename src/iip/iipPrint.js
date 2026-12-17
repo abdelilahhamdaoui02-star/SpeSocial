@@ -1,4 +1,5 @@
 // طباعة تقرير البرنامج التدخلي الفردي (A4 عمودي) وتصديره إلى Word — منقولتان من iipPrint القديمة وزر Word.
+import { withPrintFont } from '../print/printFont.js';
 import { PRINT_CSS } from './iipData.js';
 import { wordFileName } from './iipLogic.js';
 import { callExportToWord } from '../export/wordExport.js';
@@ -16,7 +17,7 @@ export function printReport(body) {
   fr.id = 'iipPrintFrame';
   fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;visibility:hidden;';
   document.body.appendChild(fr);
-  const d = fr.contentWindow.document; d.open(); d.write(buildPrintDocument(body)); d.close();
+  const d = fr.contentWindow.document; d.open(); d.write(withPrintFont(buildPrintDocument(body))); d.close();
   let done = false;
   const go = () => {
     if (done) return; done = true;
