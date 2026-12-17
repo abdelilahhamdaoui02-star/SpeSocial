@@ -1,6 +1,7 @@
 // طباعة التقرير الأسبوعي (A4 أفقي، ومنها «حفظ كـ PDF» من المتصفح) وتصديره إلى Word — منقولتان من
 // printWeeklyReportForRange وdownloadWeeklyReportWordForRange القديمتين في script-10.js (الخطوة 39).
 // PRINT_CSS منقول حرفياً من القديم. دوال البناء نقية؛ وحدها printWeeklyReport وexportWeeklyWord تلمسان DOM.
+import { withPrintFont } from '../print/printFont.js';
 import { callExportToWord } from '../export/wordExport.js';
 
 export const PRINT_CSS = `
@@ -40,7 +41,7 @@ export function printWeeklyReport(html) {
   fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
   document.body.appendChild(fr);
   const d = fr.contentWindow.document;
-  d.open(); d.write(buildPrintDocument(html)); d.close();
+  d.open(); d.write(withPrintFont(buildPrintDocument(html))); d.close();
   const go = () => {
     try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { console.warn(e); }
     setTimeout(() => fr.remove(), 60000);
