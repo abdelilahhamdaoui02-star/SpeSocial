@@ -1,5 +1,5 @@
 // طباعة صفحات HTML الخاصة بورشات المهارات النفسية والاجتماعية: طباعة/PDF وتحميل Word.
-// خط الطباعة Amiri (عناوين 16 ومتن 14) معرَّف في pswLogic.js؛ هنا منطق الإخراج فقط.
+// خط الطباعة Simplified Arabic (عناوين 14 ومتن 12) معرَّف في pswLogic.js؛ هنا منطق الإخراج فقط.
 
 // اسم ملف آمن (يُستعمل لعنوان الصفحة ← اسم ملف PDF المقترح، ولاسم ملف Word)
 export const safeName = (n) => String(n || 'document').replace(/[\\/:*?"<>|]+/g, '-');
@@ -11,7 +11,7 @@ export function printFrame(w, title) {
   const go = () => { w.focus(); w.print(); };
   const fonts = w.document && w.document.fonts;
   if (fonts && fonts.ready && typeof fonts.ready.then === 'function') {
-    // ننتظر تحميل خط Amiri كي لا تُطبع الصفحة بخط بديل
+    // ننتظر جاهزية الخطوط قبل الطباعة
     let fired = false;
     const once = () => { if (!fired) { fired = true; go(); } };
     fonts.ready.then(once, once); setTimeout(once, 1500);
@@ -39,12 +39,12 @@ export function printHtml(html, doc = document, title) {
 // Word لا يفهم flex ولا grid ولا data:‑URI للصور ولا @page{margin:0}؛ لذا نحوّل صفحة الطباعة إلى مستند Word حقيقي:
 //  • نُسقط غلاف الطباعة (.pgw) وكتل /*P*/ ونضع هوامش صفحة Word الفعلية (فتصعد الترويسة إلى أعلى الصفحة)،
 //  • نضمّن الشعار كجزء مستقل داخل ملف MHTML بدل data:‑URI، ونحدّد مقاسه بـ width/height،
-//  • نثبّت Amiri (عناوين 16 ومتن 14) على الخط المعقّد (mso-bidi) المستعمل للعربية.
+//  • نثبّت Simplified Arabic (عناوين 14 ومتن 12) على الخط المعقّد (mso-bidi) المستعمل للعربية.
 const BODY_RE = /<!--psw:body-->([\s\S]*?)<!--\/psw:body-->/;
 const WORD_CSS = `
-body,div,p,span,td,th,li,b{font-family:Amiri,'Traditional Arabic','Times New Roman';mso-bidi-font-family:Amiri;font-size:14pt;mso-bidi-font-size:14pt}
-h1,h3,h4,th{font-size:16pt;mso-bidi-font-size:16pt;font-weight:bold;mso-bidi-font-weight:bold}
-.hd p.tx{font-size:16pt;mso-bidi-font-size:16pt;font-weight:bold;mso-bidi-font-weight:bold;text-align:center}
+body,div,p,span,td,th,li,b{font-family:'Simplified Arabic','Traditional Arabic','Arial';mso-bidi-font-family:'Simplified Arabic';font-size:12pt;mso-bidi-font-size:12pt}
+h1,h3,h4,th{font-size:14pt;mso-bidi-font-size:14pt;font-weight:bold;mso-bidi-font-weight:bold}
+.hd p.tx{font-size:14pt;mso-bidi-font-size:14pt;font-weight:bold;mso-bidi-font-weight:bold;text-align:center}
 .hd p.lg{text-align:center}
 .cards{display:block}.card{margin:0 0 8pt 0}
 .meta span{margin-left:16pt}
