@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { useCollection, useCurrentPortal, useProfile, useStudents } from '../store/hooks.js';
 import { getLogo } from '../settings/logoStore.js';
 import { DEFAULT_MINISTRY, directorateOf, institutionOf } from '../institution/institutionLogic.js';
-import { downloadWord } from './pswPrint.js';
+import { downloadWord, printFrame } from './pswPrint.js';
 import PswAutoPlanner from './PswAutoPlanner.jsx';
 import { classOptions } from '../settings/studentsLogic.js';
 import { showToast } from '../ui/toast.js';
@@ -119,7 +119,7 @@ function StudentsModal({ program, students, header, onSave, onPreview, onClose }
 // معاينة قبل الطباعة: الصفحة نفسها التي ستُطبع (iframe)، ومنها الطباعة أو تحميل Word
 function PreviewDialog({ html, name, onClose }) {
   const ref = useRef(null);
-  const doPrint = () => { const w = ref.current && ref.current.contentWindow; if (w) { w.focus(); w.print(); } };
+  const doPrint = () => printFrame(ref.current && ref.current.contentWindow, name); // العنوان = اسم ملف PDF المقترح عند «حفظ كـ PDF»
   return (
     <div className="psw-ov" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="psw-box psw" role="dialog" aria-label="معاينة قبل الطباعة" style={{ maxWidth: 1000 }}>
@@ -127,9 +127,11 @@ function PreviewDialog({ html, name, onClose }) {
         <iframe ref={ref} title="معاينة" srcDoc={html} style={{ width: '100%', height: '65vh', border: '1px solid var(--border,#d1d5db)', borderRadius: 10, background: '#fff' }} />
         <div className="psw-bar" style={{ marginTop: 12 }}>
           <button type="button" className="psw-btn pri" onClick={doPrint}>🖨 طباعة</button>
+          <button type="button" className="psw-btn pri" onClick={doPrint} title="في نافذة الطباعة اختر الوجهة: حفظ كـ PDF">📄 حفظ PDF</button>
           <button type="button" className="psw-btn ok" onClick={() => downloadWord(html, name)}>📝 تحميل Word</button>
           <button type="button" className="psw-btn" onClick={onClose}>إغلاق</button>
         </div>
+        <div style={{ marginTop: 6, fontSize: '.76rem', color: 'var(--text-muted,#6b7280)' }}>الطباعة وPDF بخط Amiri (العناوين 16 والمتن 14) على ورق A4. لحفظ PDF اختر الوجهة «حفظ كـ PDF» في نافذة الطباعة. ملف Word يتطلب تثبيت خط Amiri على الجهاز ليظهر به.</div>
       </div>
     </div>
   );
