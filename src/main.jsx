@@ -2,6 +2,7 @@ import './safeDom.js';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import { installPrintFont } from './print/printFont.js';
 import { installFirebase } from './services/firebase.js';
 import { installStore } from './store/legacyStore.js';
 import { applyStoredAppearance } from './settings/settingsLogic.js';
@@ -13,5 +14,7 @@ installFirebase();
 // نستمع لأحداث البيانات القديمة قبل أي دخول
 installStore();
  installPwa();
+// خط الطباعة الموحّد (Amiri 16/14)
+installPrintFont();
 
 createRoot(document.getElementById('root')).render(<App />);
