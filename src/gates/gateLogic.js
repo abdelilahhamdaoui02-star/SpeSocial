@@ -256,11 +256,15 @@ export function parseImport(gate, existing, sheetRows, now = Date.now()) {
 export function reportHtml(title, fields, rows, ctx) {
   const th = 'padding:6px 8px;text-align:center;border:1px solid #000;background:#fff;color:#000;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact;';
   const td = 'padding:5px 8px;border:1px solid #cbd5e1;vertical-align:top;overflow-wrap:anywhere;';
+  // سجل السلوكات يُطبع ويُصدَّر أفقياً (A4)، وأعمدة التاريخ والقسم ورقم مسار لا تنكسر
+  const wide = String(title).startsWith(BEHAVIOR_GATE.print);
+  const landscape = wide ? '<style data-landscape="1">@media print{@page{size:A4 landscape;margin:0}@page i-report{size:A4 landscape;margin:0}}</style>' : '';
+  const keep = (f) => (wide && ['date', 'cls', 'massar'].includes(f.k) ? 'white-space:nowrap;' : '');
   const body = rows.length
-    ? rows.map((r, i) => '<tr><td style="' + td + 'text-align:center;">' + (i + 1) + '</td>' + fields.map((f) => '<td style="' + td + '">' + (iEsc(cellValue(f, r)) || '—') + '</td>').join('') + '</tr>').join('')
+    ? rows.map((r, i) => '<tr><td style="' + td + 'text-align:center;">' + (i + 1) + '</td>' + fields.map((f) => '<td style="' + td + keep(f) + '">' + (iEsc(cellValue(f, r)) || '—') + '</td>').join('') + '</tr>').join('')
     : '<tr><td colspan="' + (fields.length + 1) + '" style="' + td + 'text-align:center;">' + NO_RECORDS_TEXT + '</td></tr>';
   const logo = ctx.logo || '';
-  return '<div class="new-report-header"><div class="nrh-logo">' + (logo ? '<img id="ministry-logo-img" src="' + logo + '" alt="شعار الوزارة" style="width:100%;height:auto;max-height:160px;object-fit:contain;display:block;background:white;">' : '') + '</div>' +
+  return landscape + '<div class="new-report-header"><div class="nrh-logo">' + (logo ? '<img id="ministry-logo-img" src="' + logo + '" alt="شعار الوزارة" style="width:100%;height:auto;max-height:160px;object-fit:contain;display:block;background:white;">' : '') + '</div>' +
     '<div class="nrh-dir">' + iEsc(ctx.directorate) + '</div><div class="nrh-school">' + iEsc(ctx.institution || 'المؤسسة التعليمية') + '</div><div class="nrh-title">' + iEsc(title) + '</div></div>' +
     '<div class="report-section-title">عدد السجلات: ' + rows.length + ' — بتاريخ ' + ctx.today + '</div>' +
     '<table class="proc-table-report" style="width:100%;border-collapse:collapse;font-size:0.8rem;font-family:\'Cairo\',sans-serif;"><thead><tr><th style="' + th + 'width:4%;">#</th>' + fields.map((f) => '<th style="' + th + '">' + f.l + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table>' +
