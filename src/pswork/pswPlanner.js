@@ -176,7 +176,7 @@ export function studentTimetableRows(programs, students) {
   return rows;
 }
 
-const EXTRA_CSS = '.pg{page-break-after:always}.pg:last-child{page-break-after:auto}.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card{border:1.5px solid #1e3a8a;border-radius:8px;padding:8px 10px;break-inside:avoid;font-size:12px}.card h4{margin:0 0 4px;color:#1e3a8a;font-size:13px}.card table{font-size:11px}.card th,.card td{padding:2px 4px}';
+const EXTRA_CSS = '.pg{page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card{border:1.5px solid #1e3a8a;border-radius:8px;padding:6px 8px;break-inside:avoid;font-size:14pt}.card h4{margin:0 0 4px;color:#1e3a8a;font-size:16pt}.card table{font-size:14pt}.card th,.card td{padding:2px 3px;font-size:14pt}';
 const wrap = (title, body) => docHtml(title, body).replace('</style>', EXTRA_CSS + '</style>');
 const sessionRows = (p) => p.sessions.map((s, k) => `<tr><td>${k + 1}</td><td>${iEsc(dayName(s.date)) || '—'}</td><td>${iEsc(fmtDate(s.date)) || '—'}</td><td>${iEsc(s.from) || '—'}</td><td>${iEsc(s.to) || '—'}</td></tr>`).join('');
 const SESS_HEAD = '<thead><tr><th>الورشة</th><th>اليوم</th><th>التاريخ</th><th>من</th><th>إلى</th></tr></thead>';
@@ -185,13 +185,13 @@ const SESS_HEAD = '<thead><tr><th>الورشة</th><th>اليوم</th><th>الت
 export function timetableHtml({ programs, students, header }) {
   const pages = sortList(programs).map((p) => {
     const roster = rosterOf(p, students);
-    return `<div class="pg"><h1>البرمجة الزمنية لورشات المهارات النفسية والاجتماعية</h1>`
+    return `<div class="pg">${headerHtml(header)}<h1>البرمجة الزمنية لورشات المهارات النفسية والاجتماعية</h1>`
       + `<div class="meta"><span><b>القسم:</b> ${iEsc(p.cls)}</span>${p.group ? `<span><b>المجموعة:</b> ${iEsc(p.group)}</span>` : ''}<span><b>عدد التلاميذ:</b> ${roster.length}</span></div>`
       + `<table>${SESS_HEAD}<tbody>${sessionRows(p)}</tbody></table>`
       + `<h3 style="margin:12px 0 6px">لائحة التلاميذ</h3>`
       + `<table><thead><tr><th>#</th><th>الاسم الكامل</th><th>رقم مسار</th></tr></thead><tbody>${roster.map((s, i) => `<tr><td>${i + 1}</td><td class="l">${iEsc(s.name)}</td><td>${iEsc(s.massar)}</td></tr>`).join('')}</tbody></table></div>`;
   }).join('');
-  return wrap('البرمجة الزمنية للتلاميذ', headerHtml(header) + (pages || '<p>لا توجد برمجة</p>'));
+  return wrap('البرمجة الزمنية للتلاميذ', pages || (headerHtml(header) + '<p>لا توجد برمجة</p>'));
 }
 
 // استدعاءات فردية: بطاقة لكل تلميذ بمواعيد ورشاته
