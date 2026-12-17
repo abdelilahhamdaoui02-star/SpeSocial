@@ -1,5 +1,6 @@
 // أجزاء خلية اليقظة التي تلمس المتصفح مباشرة: الطباعة الإطارية وتصدير Word وقراءة/كتابة ملفات Excel.
 // منقولة من vigPrintInFrame وvigCaseWord وvigDownloadWord وvigImportFromFile/vigExportExcel القديمة في script-16.js.
+import { withPrintFont } from '../print/printFont.js';
 import { buildPrintDocument } from './vigilanceLogic.js';
 import { callExportToWord } from '../export/wordExport.js';
 
@@ -11,7 +12,7 @@ export function printInFrame(frameId, css, bodyHtml) {
   fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
   document.body.appendChild(fr);
   const d = fr.contentWindow.document;
-  d.open(); d.write(buildPrintDocument(css, bodyHtml)); d.close();
+  d.open(); d.write(withPrintFont(buildPrintDocument(css, bodyHtml))); d.close();
 
   let printed = false;
   const go = () => {
