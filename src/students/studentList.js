@@ -1,5 +1,6 @@
 // لائحة التلاميذ: تطبيع الحقول (النسب/الاسم/تاريخ الازدياد) وطباعة اللائحة — ورقة لكل قسم.
 // تُسجَّل على window (StudentList, printStudentList) لأن أزرار الإعدادات القديمة تستعمل onclick بالاسم العام.
+import { withPrintFont } from '../print/printFont.js';
 import { getBridge } from '../session/sessionBridge.js';
 import { printLogo } from '../settings/logoStore.js';
 
@@ -152,7 +153,7 @@ export function printStudentList() {
   });
   const win = w.open('', '_blank', 'width=800,height=900');
   if (!win) { alert('⚠️ اسمح بالنوافذ المنبثقة لطباعة اللائحة.'); return; }
-  win.document.write(html.replace('</body>', '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body>'));
+  win.document.write(withPrintFont(html.replace('</body>', '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body>')));
   win.document.close();
 }
 
