@@ -49,14 +49,17 @@
 }
 
 /* ============ التقرير الإحصائي: إخفاء تاريخ الطباعة واسم البرنامج والرابط ============
-   ترويسة المتصفح (التاريخ + عنوان الصفحة) وتذييله (الرابط + رقم الصفحة) تظهر فقط حين يكون هامش @page أكبر من صفر.
-   لذا نعطي نافذة الإحصاء صفحة مسمّاة بهامش 0، ونعوّض الـ10مم بحشو داخل المحتوى
-   (22+10 أعلى، 20+10 أسفل) فتبقى الورقة بنفس الشكل. box-decoration-break:clone يكرّر الحشو في كل صفحة. */
+   ترويسة المتصفح وتذييله تظهر فقط حين يكون هامش @page أكبر من صفر؛ لذا نعطي نافذة الإحصاء صفحة مسمّاة بهامش 0
+   ونعوّض الهامش القديم (10مم) بحشو 10مم أعلى وأسفل يتكرر في كل صفحة (box-decoration-break:clone)،
+   فيبقى ارتفاع الكتابة في كل صفحة كما كان تماماً ولا ينتقل المبيان إلى الصفحة التالية.
+   الفراغ العلوي الإضافي (22مم) يُوضع مرة واحدة في أول الصفحة الأولى فقط عبر ::before. */
 @page i-stats{ size:A4 portrait; margin:0; }
 @media print{
   html:root body #stPrintModal.open{ page:i-stats; }
   html:root body #stPrintModal.open .modal-body{
-    padding:32mm 0 30mm !important;
+    padding:10mm 0 10mm !important;
     -webkit-box-decoration-break:clone; box-decoration-break:clone;
   }
+  html:root body #stPrintModal.open .modal-body::before{ content:""; display:block; height:22mm; }
+  html:root body #stPrintModal.open .modal-body::after{ content:""; display:block; height:10mm; }
 }
