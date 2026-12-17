@@ -7,6 +7,7 @@ import { useCollection, useCurrentPortal, useProfile, useStudents } from '../sto
 import { getLogo } from '../settings/logoStore.js';
 import { DEFAULT_MINISTRY, directorateOf, institutionOf } from '../institution/institutionLogic.js';
 import { downloadWord } from './pswPrint.js';
+import PswAutoPlanner from './PswAutoPlanner.jsx';
 import { classOptions } from '../settings/studentsLogic.js';
 import { showToast } from '../ui/toast.js';
 import {
@@ -226,6 +227,7 @@ function PsworkBody() {
   const profile = useProfile();
   const list = useMemo(() => normalizeAll(items), [items]);
   const [absOpen, setAbsOpen] = useState(false);
+  const [autoOpen, setAutoOpen] = useState(false);
   // ترويسة الطباعة: الوزارة والمديرية والمؤسسة والشعار
   const header = () => ({ ministry: DEFAULT_MINISTRY, directorate: directorateOf(profile), institution: institutionOf(profile), logo: getLogo() });
   const classes = useMemo(() => classOptions(students, []), [students]);
@@ -238,7 +240,7 @@ function PsworkBody() {
   const [preview, setPreview] = useState(null);      // { html, name } معاينة قبل الطباعة
   const [memOpen, setMemOpen] = useState(true);   // لوحة اختيار المشاركين: مفتوحة للتحديد، تُطوى بعده إلى أيقونة
 
-  useEffect(() => { if (!active) { setForm(null); setModal(null); setPreview(null); setMsg(''); setAbsOpen(false); } }, [active]);
+  useEffect(() => { if (!active) { setForm(null); setModal(null); setPreview(null); setMsg(''); setAbsOpen(false); setAutoOpen(false); } }, [active]);
 
   const shown = useMemo(() => sortList(filterList(list, { cycle, text })), [list, cycle, text]);
   const sum = useMemo(() => summary(list), [list]);
@@ -281,12 +283,15 @@ function PsworkBody() {
           </div>
           <div><label>بحث (القسم / المستوى / المحور)</label><input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="🔍 ابحث..." /></div>
           <button type="button" className="psw-btn ok" onClick={() => { setMsg(''); setMemOpen(true); setForm(blankProgram()); }}>➕ إضافة</button>
+          <button type="button" className="psw-btn pri" onClick={() => setAutoOpen((o) => !o)} title="بناء المجموعات والبرمجة الزمنية تلقائياً">{autoOpen ? '✖ إخفاء التنظيم' : '✨ تنظيم تلقائي'}</button>
           <button type="button" className="psw-btn" onClick={() => setAbsOpen((o) => !o)}>{absOpen ? '✖ إخفاء الغياب' : '📝 الغياب'}</button>
           <button type="button" className="psw-btn" disabled={!shown.length} onClick={() => setPreview({ html: scheduleHtml({ list: shown, header: header() }), name: 'برمجة-ورشات-المهارات-النفسية-والاجتماعية' })}>🖨 معاينة وطباعة البرمجة</button>
           <button type="button" className="psw-btn" disabled={!shown.length} onClick={() => exportXlsx(exportRows(shown), 'الورشات', 'ورشات-المهارات-النفسية-الاجتماعية')}>⬇ تصدير</button>
         </div>
         {msg && <div style={{ marginTop: 10, fontWeight: 700, color: msg.startsWith('✅') ? '#15803d' : '#b91c1c' }}>{msg}</div>}
       </div>
+
+      {autoOpen && <PswAutoPlanner classes={classes} list={list} students={students} header={header()} exportXlsx={exportXlsx} onApply={(next) => setItems(next)} onPreview={(html, name) => setPreview({ html, name })} onClose={() => setAutoOpen(false)} />}
 
       {absOpen && <AbsenceCard list={list} students={students} header={header()} onSave={saveAttendance} onPreview={(html, name) => setPreview({ html, name })} />}
 
