@@ -1,24 +1,43 @@
 import { withPrintFont } from '../print/printFont.js';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppState } from '../store/hooks.js';
 import { useToday } from '../home/useToday.js';
 import { buildGroups, searchCases, fileModel, buildPrintHtml, CF_CSS, EMPTY_FILE_TEXT, NO_DETAILS_TEXT } from './casefileLogic.js';
 import { getLogo } from '../settings/logoStore.js';
 import { getActiveSeason } from '../season/seasonStore.js';
+import { printFrame, downloadWord } from '../pswork/pswPrint.js';
 
 // حدث يرسله البحث العام (src/search/GlobalSearch.jsx) لفتح ملف تلميذ من نتائجه
 export const CASEFILE_SEARCH_EVENT = 'legacy:casefile-search';
 
-function printCaseFile(model) {
-  const html = buildPrintHtml(model, {
-    logo: getLogo(),
-    today: new Date().toLocaleDateString('ar-MA'),
-  });
-  const w = window.open('', '_blank');
-  if (!w) { alert('⚠️ المتصفح منع النافذة المنبثقة. اسمح بالنوافذ المنبثقة لهذه الصفحة ثم أعد المحاولة.'); return; }
-  w.document.open(); w.document.write(withPrintFont(html)); w.document.close();
-  setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* كالقديم */ } }, 700);
+// صفحة الطباعة الكاملة للملف (نفسها في المعاينة والطباعة وWord)
+function caseFileHtml(model) {
+  return withPrintFont(buildPrintHtml(model, { logo: getLogo(), today: new Date().toLocaleDateString('ar-MA') }));
+}
+
+const OV = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14 };
+const BOX = { background: '#fff', color: '#111827', borderRadius: 16, maxWidth: 1000, width: '100%', maxHeight: '94vh', overflow: 'auto', padding: 18, direction: 'rtl' };
+const BTN = (bg) => ({ border: 'none', borderRadius: 9, padding: '9px 16px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 700, fontSize: '.88rem', background: bg, color: bg === '#e5e7eb' ? '#111827' : '#fff' });
+
+// معاينة قبل الطباعة: الصفحة نفسها داخل iframe، ومنها الطباعة / PDF أو تحميل Word
+function CasePreview({ html, name, onClose }) {
+  const ref = useRef(null);
+  const doPrint = () => printFrame(ref.current && ref.current.contentWindow, name);
+  return (
+    <div style={OV} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div style={BOX} role="dialog" aria-label="معاينة ملف الحالة">
+        <h3 style={{ margin: '0 0 10px' }}>👁️ معاينة ملف الحالة قبل الطباعة</h3>
+        <iframe ref={ref} title="معاينة" srcDoc={html} style={{ width: '100%', height: '68vh', border: '1px solid #d1d5db', borderRadius: 10, background: '#fff' }} />
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+          <button type="button" style={BTN('#0f766e')} onClick={doPrint}>🖨️ طباعة</button>
+          <button type="button" style={BTN('#0f766e')} onClick={doPrint} title="في نافذة الطباعة اختر الوجهة: حفظ كـ PDF">📄 حفظ PDF</button>
+          <button type="button" style={BTN('#1d6f42')} onClick={() => downloadWord(html, name)}>📝 تحميل Word</button>
+          <button type="button" style={BTN('#e5e7eb')} onClick={onClose}>إغلاق</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function CaseFileView({ model }) {
@@ -83,6 +102,7 @@ function CasefileBody() {
   const today = useToday();
   // البحث يبقى عند إعادة فتح البوابة (كالقديم الذي كان يعيد البحث بالنص المكتوب)
   const [query, setQuery] = useState('');
+  const [preview, setPreview] = useState(null); // { html, name }
 
   useEffect(() => {
     const on = (e) => setQuery((e.detail && e.detail.name) || '');
@@ -123,12 +143,13 @@ function CasefileBody() {
 
       {result.kind === 'one' && (
         <div className="btn-row" style={{ marginTop: 8 }} id="cfPrintBtnRow">
-          <button type="button" className="btn btn-primary" onClick={() => printCaseFile(fileModel(result.group))}
-            style={{ background: 'linear-gradient(135deg,#0f766e,#0d9488)' }}>🖨️ طباعة ملف الحالة</button>
+          <button type="button" className="btn btn-primary" onClick={() => { const m = fileModel(result.group); setPreview({ html: caseFileHtml(m), name: 'ملف-الحالة-' + m.name }); }}
+            style={{ background: 'linear-gradient(135deg,#0f766e,#0d9488)' }}>🖨️ معاينة وطباعة ملف الحالة</button>
         </div>
       )}
 
       <div id="cfResultsContainer"><SearchResults result={result} onPick={setQuery} /></div>
+      {preview && <CasePreview html={preview.html} name={preview.name} onClose={() => setPreview(null)} />}
     </Fragment>
   );
 }
