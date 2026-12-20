@@ -6,7 +6,7 @@ import { getState } from '../store/legacyStore.js';
 import {
   VIG_KEY, VIG_CATEGORIES, PRIORITY_OPTIONS, STATUS_OPTIONS, P_COLOR, P_BG, S_COLOR, S_BG, MSG,
   todayIso, toggleIn, suggestionsFor, editSuggestionsFor, appendLine, getArchive,
-  migrateArchive, repairArchive, archiveStats, sortByDate, filterSort, buildEntry, formFromEntry, applyEdit,
+  migrateArchive, archiveStats, sortByDate, filterSort, buildEntry, formFromEntry, applyEdit,
   removeIds, parseImportRows, mergeImport, TEMPLATE_ROWS, TEMPLATE_COLS, TEMPLATE_FILE, SHEET_NAME, EXPORT_COLS,
   exportRows, exportFileName, reportHtml, caseHtml, reportSchool, caseSchool, caseFileName, caseStyles,
   CASE_PRINT_CSS, REPORT_PRINT_CSS, addSession, removeSession, SESSION_RESULTS,
@@ -507,14 +507,6 @@ function VigilanceBody() {
     setSelected([]);
     if (ok) refreshStats();
   };
-  const repairAll = async () => {
-    const cur = currentArchive();
-    if (!cur.length) { alert(MSG.EMPTY_ARCHIVE); return; }
-    const r = repairArchive(cur);
-    await failSafe(r.archive, MSG.DELETE_FAIL);
-    alert(r.fixed > 0 ? MSG.REPAIR_DONE(r.fixed) : MSG.REPAIR_NONE);
-  };
-
   // ── التعديل ──
   const openEdit = (id) => {
     const e = currentArchive().find((x) => x.id === id);
@@ -854,7 +846,6 @@ function VigilanceBody() {
             <button type="button" onClick={printReport} style={solid(GRAD.red, { padding: '8px 16px', fontSize: '0.82rem' })}>طباعة التقرير الشامل</button>
             <button type="button" onClick={reportWord} style={solid(GRAD.blue, { padding: '8px 16px', fontSize: '0.82rem' })} title="تحميل التقرير الشامل بصيغة Word">تحميل Word</button>
             <span style={{ flex: 1 }} />
-            <button type="button" onClick={repairAll} style={solid(GRAD.amber, { padding: '8px 14px', fontSize: '0.82rem' })} title="يصلح فقط السجلات التي وُضع فيها نص الإجراءات في خانة نوع الوضعية؛ لا يمس الفئات المعروفة">إصلاح البيانات</button>
             <button type="button" onClick={clearArchive} style={{ marginInlineStart: 18, background: '#fee2e2', color: '#dc2626', border: '1px solid #fca5a5', borderRadius: 8, padding: '8px 14px', fontFamily: FONT, fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>مسح الأرشيف</button>
           </div>
         </div>
