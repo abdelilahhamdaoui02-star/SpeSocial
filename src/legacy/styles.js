@@ -23,3 +23,4 @@ import './css/style-desktop-clean.css';
 import './css/style-desktop-sidebar.css';
 import './css/style-desktop-green.css';
 import './css/style-print-fix.css';
+import './css/style-desktop-forms.css';
