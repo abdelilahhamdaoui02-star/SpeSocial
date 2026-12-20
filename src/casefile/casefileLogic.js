@@ -277,7 +277,7 @@ export const CF_CSS =
 export const PRINT_CSS =
   '@page{size:A4;margin:0;}' + // هامش الصفحة صفر فتختفي ترويسة المتصفح وتذييله (التاريخ واسم الصفحة وfile://)؛ الهامش الفعلي في padding الجسم
   'body{font-family:"Cairo",Arial,sans-serif;margin:0;padding:12mm 14mm;color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
-  '.ph{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #0f766e;padding-bottom:8px;margin-bottom:8px;}' +
+  '.ph{width:100%;border-collapse:collapse;border-bottom:3px solid #0f766e;margin-bottom:8px;}.ph td{padding:0 0 8px;vertical-align:middle;}' + // جدول لا flex كي يُعرض كما هو في Word أيضاً
   '.ph h1{margin:0;font-size:1.15rem;color:#0f766e;}.ph small{color:#64748b;}' +
   '.pt-id{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:6px 0 10px;font-size:.85rem;color:#334155;}' +
   '.pt-id .n{font-size:1.2rem;font-weight:800;color:#0f766e;}' +
@@ -291,7 +291,10 @@ export const PRINT_CSS =
   '.pt-title{font-weight:800;color:#0f766e;margin:8px 0 4px;font-size:.9rem;}' +
   'td.pt-g{white-space:nowrap;font-weight:700;width:14%;}td.pt-d{white-space:nowrap;width:13%;}td.pt-a{width:30%;}' +
   '.cf-urgent{margin:0 0 8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:6px;padding:4px 8px;font-size:.78rem;font-weight:700;}' +
-  '.cf-empty{padding:20px;text-align:center;color:#64748b;background:#f8fafc;border-radius:8px;}';
+  '.cf-empty{padding:20px;text-align:center;color:#64748b;background:#f8fafc;border-radius:8px;}' +
+  '.cf-sign{width:100%;border-collapse:collapse;margin-top:34px;page-break-inside:avoid;break-inside:avoid;}' +
+  '.cf-sign td{width:50%;text-align:center;font-weight:700;font-size:.85rem;color:#334155;}' +
+  '.cf-sign .line{height:62px;border-bottom:1px solid #64748b;margin:0 22px 6px;}';
 
 export function printBody(model) {
   const meta = model.meta.map((m) => '<span>' + m.label + ': <b>' + esc(m.value) + '</b></span>').join('');
@@ -317,8 +320,9 @@ export function buildPrintHtml(model, { logo = '', today = '' } = {}) {
   const logoTag = logo ? '<img src="' + logo + '" style="height:60px;">' : '';
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>ملف الحالة — ' + esc(model.name) + '</title>' +
     '<style>@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap");' + PRINT_CSS + '</style></head><body>' +
-    '<div class="ph"><div>' + logoTag + '</div><div style="text-align:center;"><h1>ملف الحالة الشامل</h1>' +
-    '<small>وثيقة سرية – للاستعمال الرسمي فقط</small></div><div><small>تاريخ الطباعة: ' + esc(today) + '</small></div></div>' +
+    '<table class="ph"><tr><td style="width:28%;">' + logoTag + '</td><td style="text-align:center;"><h1>ملف الحالة الشامل</h1>' +
+    '<small>وثيقة سرية – للاستعمال الرسمي فقط</small></td><td style="width:28%;text-align:left;"><small>تاريخ الطباعة: ' + esc(today) + '</small></td></tr></table>' +
     printBody(model) +
+    '<table class="cf-sign"><tr><td><div class="line"></div>توقيع المختص الاجتماعي</td><td><div class="line"></div>توقيع الإدارة</td></tr></table>' +
     '</body></html>';
 }
