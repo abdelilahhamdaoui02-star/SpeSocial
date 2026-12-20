@@ -1,0 +1,17 @@
+/* سطح المكتب فقط: خانات المعلومات الشخصية في استمارات البوابات — ثلاث خانات في الصف الواحد.
+   (الهاتف والجوال لا يتغيران: الكود القديم محفوظ كما هو.)
+   - يسري على كل .form-grid فيه 5 خانات فأكثر (ليس .cols-1 ولا .cols-3 ولا بوابة الوثائق المطبوعة).
+   - الخانة العريضة (col-span-2) تأخذ الصف كاملاً، والخانة الوحيدة في آخر صف (مثل «موضوع المقابلة») تمتد على عرض الصف.
+   - dense: لا تبقى فراغات إن جاءت خانة عريضة بعد خانة أو خانتين. */
+@media screen and (min-width: 1101px) {
+  .tool-page:not(#toolPrintdocs) .form-grid:not(.cols-1):not(.cols-3):has(> .form-group:nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+  }
+  .tool-page:not(#toolPrintdocs) .form-grid:not(.cols-1):not(.cols-3):has(> .form-group:nth-child(5)) > .col-span-2 {
+    grid-column: 1 / -1;
+  }
+  .tool-page:not(#toolPrintdocs) .form-grid:not(.cols-1):not(.cols-3):has(> .form-group:nth-child(5)) > .form-group:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}
